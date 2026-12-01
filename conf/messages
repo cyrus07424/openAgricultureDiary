@@ -282,6 +282,7 @@ email.password.reset.regards=Best regards,\nOpen Agriculture Diary Team
 # Footer
 footer.terms=Terms of Service
 footer.privacy=Privacy Policy
+footer.rights=All rights reserved.
 
 # Flash Messages
 flash.crop.created=Crop has been created successfully!

@@ -282,6 +282,7 @@ email.password.reset.regards=よろしくお願いいたします。\n農業日�
 # Footer
 footer.terms=利用規約
 footer.privacy=プライバシーポリシー
+footer.rights=All rights reserved.
 
 # Flash Messages
 flash.crop.created=作物が正常に作成されました！
