@@ -241,6 +241,8 @@ list.empty.title=No Records Found
 # Pagination
 pagination.showing=Showing
 pagination.entries=entries
+pagination.previous=Previous
+pagination.next=Next
 
 # Loading Messages
 loading.default=Processing...

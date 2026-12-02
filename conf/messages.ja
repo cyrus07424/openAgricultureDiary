@@ -241,6 +241,8 @@ list.empty.title=レコードが見つかりません
 # Pagination
 pagination.showing=表示中
 pagination.entries=件
+pagination.previous=前へ
+pagination.next=次へ
 
 # Loading Messages
 loading.default=処理中です...
