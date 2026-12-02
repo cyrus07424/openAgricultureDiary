@@ -130,7 +130,7 @@
           </li>
         }
         <li class="page-item disabled" aria-current="page">
-          <a class="page-link" href="#">@messages("pagination.showing") @currentPage.getDisplayXtoYofZ(" to "," of ") @messages("pagination.entries")</a>
+          <a class="page-link" href="#">@messages("pagination.range", if(currentPage.getTotalCount == 0) 0 else currentPage.getPageIndex * currentPage.getPageSize + 1, Math.min(currentPage.getTotalCount, (currentPage.getPageIndex + 1) * currentPage.getPageSize), currentPage.getTotalCount)</a>
         </li>
         @if(currentPage.hasNext) {
           <li class="page-item next">
