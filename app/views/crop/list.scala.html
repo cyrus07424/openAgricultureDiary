@@ -168,7 +168,7 @@
             <div class="row">
               <div class="col-sm-5">
                 <div class="dataTables_info">
-                  @messages("pagination.showing") @currentPage.getDisplayXtoYofZ(" to ", " of ") @messages("pagination.entries")
+                  @messages("pagination.range", if(currentPage.getTotalCount == 0) 0 else currentPage.getPageIndex * currentPage.getPageSize + 1, Math.min(currentPage.getTotalCount, (currentPage.getPageIndex + 1) * currentPage.getPageSize), currentPage.getTotalCount)
                 </div>
               </div>
               <div class="col-sm-7">
