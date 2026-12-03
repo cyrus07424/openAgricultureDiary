@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validBounds, feature, style } = require('../public/javascripts/farm-map.js');
+const { validBounds, feature, style, mapLocale } = require('../public/javascripts/farm-map.js');
 
 test('bounds are numeric, finite, ordered and within Web Mercator limits', () => {
     assert.deepEqual(validBounds(['36.1', '138.1', '36', '138']), [36.1, 138.1, 36, 138]);
@@ -34,4 +34,17 @@ test('all four attributed raster basemaps retain exactly one visible layer', () 
             assert.ok(source.attribution.length > 10);
         }
     }
+});
+
+test('map locale translates MapLibre control strings only for Japanese pages', () => {
+    const ja = mapLocale('ja');
+    assert.equal(ja['NavigationControl.ZoomIn'], '拡大');
+    assert.equal(ja['NavigationControl.ZoomOut'], '縮小');
+    assert.equal(ja['NavigationControl.ResetBearing'], '方位を北にリセット');
+    assert.equal(ja['GeolocateControl.FindMyLocation'], '現在地を表示');
+    assert.equal(ja['Popup.Close'], 'ポップアップを閉じる');
+    assert.deepEqual(mapLocale('ja-JP'), ja);
+    assert.deepEqual(mapLocale('en'), {});
+    assert.deepEqual(mapLocale(''), {});
+    assert.deepEqual(mapLocale(undefined), {});
 });
