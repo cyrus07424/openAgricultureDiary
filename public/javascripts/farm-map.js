@@ -8,6 +8,33 @@
         osm: { tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], maxzoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }
     };
 
+    // MapLibre GL has no built-in Japanese UI strings, so its control
+    // tooltips/help texts stay in English unless a locale is supplied
+    // when the map is created. Only Japanese needs a table here; any
+    // other language keeps the library defaults.
+    const japaneseLocale = {
+        'AttributionControl.ToggleAttribution': '出典表示の切り替え',
+        'AttributionControl.MapFeedback': '地図へのフィードバック',
+        'FullscreenControl.Enter': '全画面表示',
+        'FullscreenControl.Exit': '全画面表示を終了',
+        'GeolocateControl.FindMyLocation': '現在地を表示',
+        'GeolocateControl.LocationNotAvailable': '位置情報を利用できません',
+        'LogoControl.Title': 'MapLibreロゴ',
+        'Map.Title': '地図',
+        'Marker.Title': '地図マーカー',
+        'NavigationControl.ResetBearing': '方位を北にリセット',
+        'NavigationControl.ZoomIn': '拡大',
+        'NavigationControl.ZoomOut': '縮小',
+        'Popup.Close': 'ポップアップを閉じる',
+        'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + スクロールで地図をズーム',
+        'CooperativeGesturesHandler.MacHelpText': '⌘ + スクロールで地図をズーム',
+        'CooperativeGesturesHandler.MobileHelpText': '2本指で地図を移動'
+    };
+
+    function mapLocale(lang) {
+        return typeof lang === 'string' && lang.toLowerCase().startsWith('ja') ? japaneseLocale : {};
+    }
+
     function validBounds(values) {
         if (values.some(value => value === '' || value === null || value === undefined)) return null;
         const [north, east, south, west] = values.map(Number);
@@ -91,7 +118,8 @@
             map = new window.maplibregl.Map({
                 container, style: style(select.value),
                 center: [138.2, 36.2], zoom: 5, maxZoom: 20,
-                cooperativeGestures: true
+                cooperativeGestures: true,
+                locale: mapLocale(document.documentElement.lang)
             });
         } catch (error) {
             console.error('MapLibre initialization failed', error);
@@ -200,7 +228,7 @@
         if (window.ResizeObserver) new ResizeObserver(() => map.resize()).observe(container);
     }
 
-    if (typeof module !== 'undefined' && module.exports) module.exports = { validBounds, feature, style };
+    if (typeof module !== 'undefined' && module.exports) module.exports = { validBounds, feature, style, mapLocale };
     if (typeof document !== 'undefined') {
         document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-farm-map]').forEach(init));
     }
