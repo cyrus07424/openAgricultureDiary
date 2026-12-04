@@ -44,7 +44,7 @@ work.start=Start time
 work.end=End time
 
 # Application Title
-app.title=Open Agriculture Diary
+app.title=OpenAgricultureDiary
 
 # Navigation
 nav.crops=Crop Management
