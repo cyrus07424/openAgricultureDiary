@@ -44,7 +44,7 @@ work.start=開始時刻
 work.end=終了時刻
 
 # Application Title
-app.title=オープン農業日誌
+app.title=OpenAgricultureDiary（オープン農業日誌）
 
 # Navigation
 nav.crops=作物管理
