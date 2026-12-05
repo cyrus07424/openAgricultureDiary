@@ -324,3 +324,8 @@ validation.username.exists=このユーザー名は既に使用されていま�
 validation.email.exists=このメールアドレスは既に使用されています。
 validation.login.failed=メールアドレスまたはパスワードが正しくありません。
 validation.terms.agree=利用規約に同意する必要があります。
+# Form validation errors
+error.required=この項目は必須です
+error.email=有効なメールアドレスを入力してください
+error.minLength=文字数が下限を下回っています
+error.maxLength=文字数が上限を超えています

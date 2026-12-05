@@ -34,7 +34,7 @@
             @if(registerForm.hasGlobalErrors) {
               <div class="alert alert-danger">
                 @for(error <- registerForm.globalErrors) {
-                  @error.message
+                  @messages(error.message)
                 }
               </div>
             }
@@ -53,7 +53,7 @@
               </div>
               @if(registerForm("username").hasErrors) {
                 <div class="invalid-feedback">
-                  @registerForm("username").errors.mkString(", ")
+                  @registerForm("username").errors.asScala.map(e => messages(e.message)).mkString(", ")
                 </div>
               }
             </div>
@@ -70,7 +70,7 @@
               </div>
               @if(registerForm("email").hasErrors) {
                 <div class="invalid-feedback">
-                  @registerForm("email").errors.mkString(", ")
+                  @registerForm("email").errors.asScala.map(e => messages(e.message)).mkString(", ")
                 </div>
               }
             </div>
@@ -87,7 +87,7 @@
               </div>
               @if(registerForm("password").hasErrors) {
                 <div class="invalid-feedback">
-                  @registerForm("password").errors.mkString(", ")
+                  @registerForm("password").errors.asScala.map(e => messages(e.message)).mkString(", ")
                 </div>
               }
             </div>
@@ -112,7 +112,7 @@
               </div>
               @if(registerForm("confirmPassword").hasErrors) {
                 <div class="invalid-feedback">
-                  @registerForm("confirmPassword").errors.mkString(", ")
+                  @registerForm("confirmPassword").errors.asScala.map(e => messages(e.message)).mkString(", ")
                 </div>
               }
             </div>
@@ -128,7 +128,7 @@
                   </label>
                   @if(registerForm("agreeToTerms").hasErrors) {
                     <div class="invalid-feedback d-block">
-                      @registerForm("agreeToTerms").errors.asScala.map(_.message).mkString(", ")
+                      @registerForm("agreeToTerms").errors.asScala.map(e => messages(e.message)).mkString(", ")
                     </div>
                   }
                 </div>

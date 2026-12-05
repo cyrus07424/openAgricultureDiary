@@ -324,3 +324,9 @@ validation.username.exists=Username already exists.
 validation.email.exists=Email address already exists.
 validation.login.failed=Invalid email address or password.
 validation.terms.agree=You must agree to the terms of service.
+
+# Form validation errors
+error.required=This field is required
+error.email=A valid email address is required
+error.minLength=This value is too short
+error.maxLength=This value is too long
