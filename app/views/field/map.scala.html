@@ -1,9 +1,9 @@
-@(fields: java.util.List[models.Field], editable: Boolean = false)(implicit request: Http.Request, messages: play.i18n.Messages)
+@(fields: java.util.List[models.Field], editable: Boolean = false, showEmptyMessage: Boolean = true)(implicit request: Http.Request, messages: play.i18n.Messages)
 
 <section class="farm-map-panel" data-farm-map data-editable="@editable"
     data-loading="@messages("map.loading")" data-ready="@messages("map.ready")"
     data-error="@messages("map.error")" data-unavailable="@messages("map.unavailable")"
-    data-empty="@messages("map.empty")" data-first="@messages("map.first")"
+    data-empty="@if(showEmptyMessage) {@messages("map.empty")}" data-first="@messages("map.first")"
     data-second="@messages("map.second")" data-selected="@messages("map.selected")"
     data-invalid="@messages("map.invalid")" data-open="@messages("fields.edit")"
     data-skipped="@messages("map.skipped")">
