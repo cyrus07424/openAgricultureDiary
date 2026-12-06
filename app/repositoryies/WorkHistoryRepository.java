@@ -6,6 +6,7 @@ import io.ebean.Transaction;
 import models.WorkHistory;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 
@@ -40,6 +41,23 @@ public class WorkHistoryRepository {
                     .setFirstRow(page * pageSize)
                     .setMaxRows(pageSize)
                     .findPagedList(), executionContext);
+    }
+
+    /**
+     * Return all work history entries for a specific user (no paging),
+     * using the same sort order and filter as the paginated list.
+     */
+    public CompletionStage<List<WorkHistory>> listByUser(String sortBy, String order, String filter, Long userId) {
+        return supplyAsync(() ->
+                DB.find(WorkHistory.class)
+                    .fetch("user")
+                    .fetch("field")
+                    .fetch("crop")
+                    .where()
+                    .eq("user.id", userId)
+                    .ilike("content", "%" + filter + "%")
+                    .orderBy(sortBy + " " + order)
+                    .findList(), executionContext);
     }
 
     public CompletionStage<Optional<WorkHistory>> lookup(Long id) {

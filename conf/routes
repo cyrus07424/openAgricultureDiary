@@ -59,6 +59,7 @@ POST        /fields/:id/delete                  controllers.FieldController.dele
 GET         /work-history                       controllers.WorkHistoryController.list(request: Request, p:Int ?= 0, s ?= "date", o ?= "desc", f ?= "")
 
 # Add work history
+GET         /work-history/export                controllers.WorkHistoryController.exportCsv(request: Request, s ?= "date", o ?= "desc", f ?= "")
 GET         /work-history/new                   controllers.WorkHistoryController.create(request: Request)
 POST        /work-history                       controllers.WorkHistoryController.save(request: Request)
 

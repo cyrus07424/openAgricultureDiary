@@ -139,6 +139,7 @@ fields.delete.confirm=Are you sure you want to delete this field?
 # Work History
 workhistory.management=Work History
 workhistory.add.new=Add New Work Entry
+workhistory.export.csv=Export CSV
 workhistory.date=Date
 workhistory.start.time=Start Time
 workhistory.end.time=End Time

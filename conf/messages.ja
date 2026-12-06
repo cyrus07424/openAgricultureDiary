@@ -139,6 +139,7 @@ fields.delete.confirm=この圃場を削除してもよろしいですか？
 # Work History
 workhistory.management=作業履歴
 workhistory.add.new=新しい作業記録を追加
+workhistory.export.csv=CSV出力
 workhistory.date=日付
 workhistory.start.time=開始時刻
 workhistory.end.time=終了時刻
