@@ -37,7 +37,7 @@ public class WorkHistoryRepository {
                     .where()
                     .eq("user.id", userId)
                     .ilike("content", "%" + filter + "%")
-                    .orderBy(sortBy + " " + order)
+                    .orderBy(sortBy + " " + order + ", id " + order)
                     .setFirstRow(page * pageSize)
                     .setMaxRows(pageSize)
                     .findPagedList(), executionContext);
@@ -56,7 +56,8 @@ public class WorkHistoryRepository {
                     .where()
                     .eq("user.id", userId)
                     .ilike("content", "%" + filter + "%")
-                    .orderBy(sortBy + " " + order)
+                    .orderBy(sortBy + " " + order + ", id " + order)
+                    .setMaxRows(10000)
                     .findList(), executionContext);
     }
 

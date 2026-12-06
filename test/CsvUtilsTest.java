@@ -21,6 +21,17 @@ public class CsvUtilsTest {
     }
 
     @Test
+    public void formulaAfterLeadingWhitespaceIsNeutralised() {
+        assertEquals("' =SUM(A1:A2)", CsvUtils.escape(" =SUM(A1:A2)"));
+        assertEquals("'\t=1+1", CsvUtils.escape("\t=1+1"));
+    }
+
+    @Test
+    public void fullWidthFormulaMarkerIsNeutralised() {
+        assertEquals("'\uFF1D1+2", CsvUtils.escape("\uFF1D1+2"));
+    }
+
+    @Test
     public void formulaInjectionIsNeutralised() {
         assertEquals("'=SUM(A1:A2)", CsvUtils.escape("=SUM(A1:A2)"));
         assertEquals("'+cmd", CsvUtils.escape("+cmd"));
