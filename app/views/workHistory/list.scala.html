@@ -54,6 +54,7 @@
 
   <header class="page-hero"><div><div class="eyebrow">@messages("nav.workhistory")</div><h1 id="page-title">@messages("workhistory.management") (@currentPage.getTotalCount)</h1><p>@messages("work.map.hint")</p></div>
     <a href="@routes.WorkHistoryController.create()" id="add" class="btn btn-success" role="button">@messages("workhistory.add.new")</a>
+    <a href="@routes.WorkHistoryController.exportCsv(currentSortBy, currentOrder, currentFilter)" class="btn btn-outline-secondary" role="button">@messages("workhistory.export.csv")</a>
   </header>
 
   @views.html.field.map(currentPage.getList.asScala.flatMap(work => Option(work.getField())).distinct.toList.asJava)

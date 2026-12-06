@@ -88,6 +88,41 @@ public class WorkHistoryController extends Controller {
     }
 
     /**
+     * Download the work history as CSV, using the same sort order and
+     * filter as the list view. The file is UTF-8 with a BOM so that
+     * spreadsheet applications open it correctly.
+     */
+    public CompletionStage<Result> exportCsv(Http.Request request, String sortBy, String order, String filter) {
+        User user = getCurrentUser(request);
+        play.i18n.Messages messages = messagesApi.preferred(request);
+        return workHistoryRepository.listByUser(sortBy, order, filter, user.getId()).thenApplyAsync(entries -> {
+            StringBuilder csv = new StringBuilder();
+            csv.append('\uFEFF');
+            csv.append(String.join(",",
+                    utils.CsvUtils.escape(messages.apply("workhistory.date")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.start.time")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.end.time")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.field")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.crop")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.description"))));
+            csv.append("\r\n");
+            for (WorkHistory entry : entries) {
+                csv.append(String.join(",",
+                        utils.CsvUtils.escape(entry.getDate() == null ? "" : entry.getDate().toString()),
+                        utils.CsvUtils.escape(entry.getStartTime() == null ? "" : entry.getStartTime().toString()),
+                        utils.CsvUtils.escape(entry.getEndTime() == null ? "" : entry.getEndTime().toString()),
+                        utils.CsvUtils.escape(entry.getField() == null ? "" : entry.getField().getName()),
+                        utils.CsvUtils.escape(entry.getCrop() == null ? "" : entry.getCrop().getName()),
+                        utils.CsvUtils.escape(entry.getContent())));
+                csv.append("\r\n");
+            }
+            return ok(csv.toString())
+                    .as("text/csv; charset=UTF-8")
+                    .withHeader("Content-Disposition", "attachment; filename=\"work-history.csv\"");
+        }, classLoaderExecutionContext.current());
+    }
+
+    /**
      * Display the 'edit form' of a existing WorkHistory.
      *
      * @param id Id of the work history to edit
