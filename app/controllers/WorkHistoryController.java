@@ -211,6 +211,33 @@ public class WorkHistoryController extends Controller {
     }
 
     /**
+     * Display the 'new work history form' pre-filled with the values of an
+     * existing entry, so a similar entry can be recorded with less typing.
+     * Saving the form creates a new entry; the original is not modified.
+     *
+     * @param id Id of the work history to copy
+     */
+    public CompletionStage<Result> copy(Http.Request request, Long id) {
+        User user = getCurrentUser(request);
+
+        return workHistoryRepository.lookupByUser(id, user.getId()).thenApplyAsync(workHistoryOptional -> {
+            if (workHistoryOptional.isEmpty()) {
+                return notFound("WorkHistory not found or you don't have permission to access it");
+            }
+            WorkHistory source = workHistoryOptional.get();
+            Form<WorkHistory> workHistoryForm = formFactory.form(WorkHistory.class).fill(source);
+
+            try {
+                Map<String, String> fields = fieldRepository.optionsByUser(user.getId()).toCompletableFuture().get();
+                Map<String, String> crops = cropRepository.optionsByUser(user.getId()).toCompletableFuture().get();
+                return ok(createForm.render(workHistoryForm, fields, crops, request, messagesApi.preferred(request)));
+            } catch (Exception e) {
+                return internalServerError("Error loading form data");
+            }
+        }, classLoaderExecutionContext.current());
+    }
+
+    /**
      * Handle the 'new work history form' submission
      */
     public CompletionStage<Result> save(Http.Request request) {

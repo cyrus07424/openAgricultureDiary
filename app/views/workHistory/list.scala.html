@@ -94,6 +94,7 @@
           @header("field.name", messages("workhistory.field"))
           @header("crop.name", messages("workhistory.crop"))
           @header("content", messages("workhistory.description"))
+          <th scope="col">@messages("workhistory.actions")</th>
         </tr>
       </thead>
       <tbody>
@@ -118,6 +119,9 @@
           }
           </td>
           <td>@workHistory.getContent()</td>
+          <td>
+            <a href="@routes.WorkHistoryController.copy(workHistory.getId())" class="btn btn-sm btn-outline-secondary" role="button">@messages("workhistory.copy")</a>
+          </td>
         </tr>
       }
 
