@@ -67,6 +67,9 @@ POST        /work-history                       controllers.WorkHistoryControlle
 GET         /work-history/:id                   controllers.WorkHistoryController.edit(request: Request, id:Long)
 POST        /work-history/:id                   controllers.WorkHistoryController.update(request: Request, id:Long)
 
+# Copy an existing work history into the new-entry form
+GET         /work-history/:id/copy              controllers.WorkHistoryController.copy(request: Request, id:Long)
+
 # Delete a work history
 POST        /work-history/:id/delete            controllers.WorkHistoryController.delete(request: Request, id:Long)
 
