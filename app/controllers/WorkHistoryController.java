@@ -261,9 +261,8 @@ public class WorkHistoryController extends Controller {
         // The "Save and add another" button submits continue=true: after saving,
         // reopen the new-entry form pre-filled with the saved values (via the
         // copy action) so similar entries can be recorded with less retyping.
-        boolean continueInput = workHistoryForm.data().containsKey("continue")
-                || (request.body().asFormUrlEncoded() != null
-                    && request.body().asFormUrlEncoded().containsKey("continue"));
+        boolean continueInput = request.body().asFormUrlEncoded() != null
+                && request.body().asFormUrlEncoded().containsKey("continue");
         // Run insert db operation, then redirect
         return workHistoryRepository.insert(workHistory).thenApplyAsync(data -> {
             // Send Slack notification for work history creation
