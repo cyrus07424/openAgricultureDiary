@@ -158,6 +158,7 @@ workhistory.actions=操作
 workhistory.edit=編集
 workhistory.delete=削除
 workhistory.save=保存
+workhistory.save.and.continue=保存して続けて入力
 workhistory.cancel=キャンセル
 workhistory.or=または
 workhistory.create.title=新しい作業記録を追加

@@ -158,6 +158,7 @@ workhistory.actions=Actions
 workhistory.edit=Edit
 workhistory.delete=Delete
 workhistory.save=Save
+workhistory.save.and.continue=Save and add another
 workhistory.cancel=Cancel
 workhistory.or=or
 workhistory.create.title=Add New Work Entry
