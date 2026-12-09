@@ -273,12 +273,13 @@ public class WorkHistoryController extends Controller {
                 });
             
             // This is the HTTP rendering thread context
+            String createdMessage = messagesApi.preferred(request).apply("flash.workhistory.created");
             if (continueInput) {
                 return Results.redirect(routes.WorkHistoryController.copy(data))
-                        .flashing("success", "Work history has been created");
+                        .flashing("success", createdMessage);
             }
             return GO_WORK_HISTORY_LIST
-                    .flashing("success", "Work history has been created");
+                    .flashing("success", createdMessage);
         }, classLoaderExecutionContext.current());
     }
 
