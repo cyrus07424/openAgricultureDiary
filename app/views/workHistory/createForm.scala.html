@@ -9,6 +9,12 @@
 
     <h1 class="my-3" id="page-title">@messages("workhistory.create.title")</h1>
 
+    @request.flash.asScala().get("success").map { successFlashValue =>
+        <div class="alert alert-warning" role="alert">
+            <strong>Done!</strong> @successFlashValue
+        </div>
+    }
+
     @form(routes.WorkHistoryController.save()) {
 
         @CSRF.formField
@@ -47,6 +53,7 @@
 
         <div class="actions">
             <button class="btn btn-success" type="submit">@messages("workhistory.save")</button>
+            <button class="btn btn-outline-success" type="submit" name="continue" value="true">@messages("workhistory.save.and.continue")</button>
             <span class="mx-2">@messages("workhistory.or")</span>
             <a href="@routes.WorkHistoryController.list()" id="add" class="btn btn-light" role="button">@messages("workhistory.cancel")</a>
         </div>

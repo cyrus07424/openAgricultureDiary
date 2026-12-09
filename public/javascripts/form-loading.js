@@ -82,22 +82,25 @@
         forms.forEach(function(form) {
             form.addEventListener('submit', function(event) {
                 if (event.defaultPrevented) return;
-                const submitButton = form.querySelector('button[type="submit"]');
-                
-                // Prevent multiple submissions by disabling the submit button
-                if (submitButton) {
-                    submitButton.disabled = true;
-                }
-                
+                // Disable every submit button in the form (forms may have more
+                // than one, e.g. Save / Save and add another), so the clicked
+                // button is always covered and cannot be activated twice.
+                const submitButtons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+
+                // Prevent multiple submissions by disabling the submit buttons
+                submitButtons.forEach(function(button) {
+                    button.disabled = true;
+                });
+
                 // Get appropriate loading message and show modal
                 const message = getLoadingMessage(form);
                 showLoadingModal(message);
-                
-                // Re-enable button after a delay as fallback (in case of errors)
+
+                // Re-enable buttons after a delay as fallback (in case of errors)
                 setTimeout(function() {
-                    if (submitButton) {
-                        submitButton.disabled = false;
-                    }
+                    submitButtons.forEach(function(button) {
+                        button.disabled = false;
+                    });
                 }, 10000); // 10 seconds timeout
             });
         });
