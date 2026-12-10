@@ -39,6 +39,8 @@
             </div>
         </div>
         
+        @presetSelect()
+
         <div class="row">
             <div class="col-md-8 mb-3">
             @textarea(workHistoryForm("content"), Symbol("_label") -> messages("workhistory.description"), Symbol("_help") -> messages("workhistory.description.help"), Symbol("rows") -> "4")

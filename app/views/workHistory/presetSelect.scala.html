@@ -1,0 +1,40 @@
+@()(implicit messages: play.i18n.Messages)
+
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <label for="workPreset">@messages("workhistory.preset.label")</label>
+        <select id="workPreset" class="form-control">
+            <option value="">@messages("workhistory.preset.choose")</option>
+            <option value="@messages("workhistory.preset.seeding")">@messages("workhistory.preset.seeding")</option>
+            <option value="@messages("workhistory.preset.transplanting")">@messages("workhistory.preset.transplanting")</option>
+            <option value="@messages("workhistory.preset.weeding")">@messages("workhistory.preset.weeding")</option>
+            <option value="@messages("workhistory.preset.fertilizing")">@messages("workhistory.preset.fertilizing")</option>
+            <option value="@messages("workhistory.preset.pesticide")">@messages("workhistory.preset.pesticide")</option>
+            <option value="@messages("workhistory.preset.irrigation")">@messages("workhistory.preset.irrigation")</option>
+            <option value="@messages("workhistory.preset.harvesting")">@messages("workhistory.preset.harvesting")</option>
+            <option value="@messages("workhistory.preset.shipping")">@messages("workhistory.preset.shipping")</option>
+        </select>
+    </div>
+</div>
+<script>
+    (function () {
+        var preset = document.getElementById("workPreset");
+        var content = document.getElementById("content");
+        if (!preset || !content) {
+            return;
+        }
+        preset.addEventListener("change", function () {
+            if (!preset.value) {
+                return;
+            }
+            if (content.value.trim() === "") {
+                content.value = preset.value;
+            } else {
+                content.value = content.value.replace(/\s+$/, "") + "\n" + preset.value;
+            }
+            content.dispatchEvent(new Event("input", { bubbles: true }));
+            content.focus();
+            preset.value = "";
+        });
+    })();
+</script>
