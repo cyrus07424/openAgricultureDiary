@@ -17,7 +17,7 @@
     </div>
 </div>
 <script>
-    (function () {
+    document.addEventListener("DOMContentLoaded", function () {
         var preset = document.getElementById("workPreset");
         var content = document.getElementById("content");
         if (!preset || !content) {
@@ -36,5 +36,5 @@
             content.focus();
             preset.value = "";
         });
-    })();
+    });
 </script>
