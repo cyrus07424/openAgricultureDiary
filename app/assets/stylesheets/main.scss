@@ -3,6 +3,21 @@
 /* Sidebar customizations */
 .main-sidebar {
   .brand-link {
+    display: flex;
+    align-items: center;
+
+    /* The app title (e.g. "OpenAgricultureDiary（オープン農業日誌）") is
+       longer than the sidebar width: let it wrap onto a second line at a
+       word boundary instead of being clipped mid-title. Japanese text
+       must not break in the middle of a word. */
+    .brand-text {
+      font-size: 1rem;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
     .brand-image {
       opacity: 0.8;
       float: left;
@@ -23,6 +38,13 @@
   }
 }
 
+/* Auth pages top navbar brand (same long app title as the sidebar) */
+.navbar-brand {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
 /* Login page customizations */
 .login-page, .register-page {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -36,7 +58,12 @@
   .login-logo, .register-logo {
     text-align: center;
     margin-bottom: 25px;
-    font-size: 35px;
+    font-size: 28px;
+    line-height: 1.3;
+    /* Wrap the long app title at a word boundary instead of in the
+       middle of a Japanese word (e.g. "オープ ン農業日誌"). */
+    word-break: keep-all;
+    overflow-wrap: break-word;
     color: white;
     text-shadow: 0 0 20px rgba(255,255,255,0.3);
   }
