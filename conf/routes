@@ -3,7 +3,7 @@
 # ~~~~
 
 # Map static resources from the /public folder to the /assets URL path
-GET         /assets/*file                       controllers.Assets.versioned(file)
+GET         /assets/*file                       controllers.Assets.versioned(path="/public", file: Asset)
 
 # Language switching
 GET         /language/:lang                     controllers.LanguageController.switchLanguage(lang: String, request: Request)

@@ -25,6 +25,8 @@ lazy val root = (project in file("."))
       "org.awaitility" % "awaitility" % "4.3.0" % Test,
       "org.mockito" % "mockito-core" % "5.8.0" % Test,
     ),
+    // Fingerprint assets (CSS/JS/images) so changed files get new URLs
+    pipelineStages := Seq(digest),
     javacOptions ++= Seq(
       "-encoding", "UTF-8",
       "-parameters",
