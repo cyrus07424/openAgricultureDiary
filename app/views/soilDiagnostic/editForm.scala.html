@@ -19,7 +19,7 @@
         
         <div class="row">
             <div class="col-md-6 mb-3">
-                @inputText(soilDiagnosticForm("diagnosticDate"), Symbol("_label") -> messages("soildiagnostics.date"), Symbol("_help") -> "YYYY-MM-DD format", Symbol("type") -> "date")
+                @inputText(soilDiagnosticForm("diagnosticDate"), Symbol("_label") -> messages("soildiagnostics.date"), Symbol("_help") -> messages("soildiagnostics.date.format.help"), Symbol("type") -> "date")
             </div>
             <div class="col-md-6 mb-3">
                 @select(soilDiagnosticForm("field.id"), fieldOptions.toSeq, Symbol("_label") -> messages("soildiagnostics.field"), Symbol("_default") -> "-- Choose a field --")
@@ -34,10 +34,10 @@
 
         <div class="row">
             <div class="col-md-6 mb-3">
-                @inputText(soilDiagnosticForm("phH2O"), Symbol("_label") -> messages("soildiagnostics.ph.h2o"), Symbol("_help") -> "pH measured in water", Symbol("type") -> "number", Symbol("step") -> "0.01")
+                @inputText(soilDiagnosticForm("phH2O"), Symbol("_label") -> messages("soildiagnostics.ph.h2o"), Symbol("_help") -> messages("soildiagnostics.ph.h2o.help"), Symbol("type") -> "number", Symbol("step") -> "0.01")
             </div>
             <div class="col-md-6 mb-3">
-                @inputText(soilDiagnosticForm("phKCL"), Symbol("_label") -> messages("soildiagnostics.ph.kcl"), Symbol("_help") -> "pH measured in KCL solution", Symbol("type") -> "number", Symbol("step") -> "0.01")
+                @inputText(soilDiagnosticForm("phKCL"), Symbol("_label") -> messages("soildiagnostics.ph.kcl"), Symbol("_help") -> messages("soildiagnostics.ph.kcl.help"), Symbol("type") -> "number", Symbol("step") -> "0.01")
             </div>
         </div>
 
@@ -112,7 +112,7 @@
 
         <div class="actions">
             <button class="btn btn-success" type="submit">@messages("soildiagnostics.save")</button>
-            <span class="mx-2">or</span>
+            <span class="mx-2">@messages("soildiagnostics.or")</span>
             <a href="@routes.SoilDiagnosticController.list()" id="cancel" class="btn btn-light" role="button">@messages("soildiagnostics.cancel")</a>
         </div>
     }
