@@ -180,6 +180,7 @@ soildiagnostics.management=Soil Diagnostics
 soildiagnostics.add.new=Add New Soil Diagnostic
 soildiagnostics.date=Diagnostic Date
 soildiagnostics.field=Field
+soildiagnostics.field.choose=-- Choose a field --
 soildiagnostics.cec=CEC (mEq/100g)
 soildiagnostics.ec=EC (mS/cm)
 soildiagnostics.ph.h2o=pH H2O

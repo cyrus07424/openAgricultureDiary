@@ -22,7 +22,7 @@
                 @inputText(soilDiagnosticForm("diagnosticDate"), Symbol("_label") -> messages("soildiagnostics.date"), Symbol("_help") -> messages("soildiagnostics.date.format.help"), Symbol("type") -> "date")
             </div>
             <div class="col-md-6 mb-3">
-                @select(soilDiagnosticForm("field.id"), fieldOptions.toSeq, Symbol("_label") -> messages("soildiagnostics.field"), Symbol("_default") -> "-- Choose a field --")
+                @select(soilDiagnosticForm("field.id"), fieldOptions.toSeq, Symbol("_label") -> messages("soildiagnostics.field"), Symbol("_default") -> messages("soildiagnostics.field.choose"))
             </div>
         </div>
 
