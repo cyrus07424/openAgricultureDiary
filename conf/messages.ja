@@ -180,6 +180,7 @@ soildiagnostics.management=土壌診断履歴
 soildiagnostics.add.new=新しい土壌診断を追加
 soildiagnostics.date=診断日
 soildiagnostics.field=圃場
+soildiagnostics.field.choose=-- 圃場を選択 --
 soildiagnostics.cec=CEC (mEq/100g)
 soildiagnostics.ec=EC (mS/cm)
 soildiagnostics.ph.h2o=pH H2O
