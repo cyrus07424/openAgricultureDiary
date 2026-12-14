@@ -25,7 +25,7 @@ public class BrowserTest extends WithBrowser {
     browser.goTo("http://localhost:" + port);
 
     assertThat(browser.$(".navbar-brand").first().text(), equalTo("Play sample application — Crop database"));
-    assertThat(browser.$("#page-title").first().text(), equalTo("574 crops found"));
+    assertThat(browser.$("#page-title").first().text(), equalTo("Crop Management (574)"));
 
     assertThat(browser.$(".pagination li[aria-current]").first().text(), equalTo("Displaying 1 to 10 of 574"));
 
@@ -36,7 +36,7 @@ public class BrowserTest extends WithBrowser {
     browser.$("#searchbox").fill().with("Apple");
     browser.$("#searchsubmit").click();
 
-    assertThat(browser.$("#page-title").first().text(), equalTo("13 crops found"));
+    assertThat(browser.$("#page-title").first().text(), equalTo("Crop Management (13)"));
     browser.$("a", withText("Apple II")).click();
 
     assertThat(browser.$("#page-title").first().text(), equalTo("Edit crop"));
@@ -51,7 +51,7 @@ public class BrowserTest extends WithBrowser {
 
     browser.$("button.btn-success").click();
 
-    assertThat(browser.$("#page-title").first().text(), equalTo("574 crops found"));
+    assertThat(browser.$("#page-title").first().text(), equalTo("Crop Management (574)"));
     assertThat(browser.$(".alert-warning").first().text(), equalTo("Done! Crop Apple IIa has been updated"));
 
     browser.$("#searchbox").fill().with("Apple");
@@ -62,13 +62,13 @@ public class BrowserTest extends WithBrowser {
 
     browser.takeHtmlDump("target/delete.html");
 
-    assertThat(browser.$("#page-title").first().text(), equalTo("573 crops found"));
+    assertThat(browser.$("#page-title").first().text(), equalTo("Crop Management (573)"));
     assertThat(browser.$(".alert-warning").first().text(), equalTo("Done! Crop has been deleted"));
 
     browser.$("#searchbox").fill().with("Apple");
     browser.$("#searchsubmit").click();
 
-    assertThat(browser.$("#page-title").first().text(), equalTo("12 crops found"));
+    assertThat(browser.$("#page-title").first().text(), equalTo("Crop Management (12)"));
   }
 
 }

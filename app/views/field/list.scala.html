@@ -53,7 +53,7 @@
 
 @main {
 
-  <header class="page-hero"><div><div class="eyebrow">@messages("map.title")</div><h1 id="page-title">@Messages("fields.list.title", currentPage.getTotalCount)</h1><p>@messages("fields.map.hint")</p></div>
+  <header class="page-hero"><div><div class="eyebrow">@messages("map.title")</div><h1 id="page-title">@messages("fields.management") (@currentPage.getTotalCount)</h1><p>@messages("fields.map.hint")</p></div>
     <a href="@routes.FieldController.create()" id="add" class="btn btn-success" role="button">@messages("fields.add.new")</a>
   </header>
 
