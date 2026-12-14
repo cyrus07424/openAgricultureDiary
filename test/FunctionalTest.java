@@ -42,7 +42,7 @@ public class FunctionalTest extends WithApplication {
         Result result = route(app, controllers.routes.CropController.list(0, "name", "asc", ""));
 
         assertThat(result.status()).isEqualTo(OK);
-        assertThat(contentAsString(result)).contains("574 crops found");
+        assertThat(contentAsString(result)).contains("Crop Management (574)");
     }
 
     @Test
@@ -50,7 +50,7 @@ public class FunctionalTest extends WithApplication {
         Result result = route(app, controllers.routes.CropController.list(0, "name", "asc", "Apple"));
 
         assertThat(result.status()).isEqualTo(OK);
-        assertThat(contentAsString(result)).contains("13 crops found");
+        assertThat(contentAsString(result)).contains("Crop Management (13)");
     }
 
     @Test
@@ -83,7 +83,7 @@ public class FunctionalTest extends WithApplication {
 
         result = route(app, controllers.routes.CropController.list(0, "name", "asc", "FooBar"));
         assertThat(result.status()).isEqualTo(OK);
-        assertThat(contentAsString(result)).contains("One crop found");
+        assertThat(contentAsString(result)).contains("Crop Management (1)");
     }
 
 }
