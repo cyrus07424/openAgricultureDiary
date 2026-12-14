@@ -1,0 +1,108 @@
+@(id: Long, myPesticideForm: Form[MyPesticide], pesticides: Map[String, String])(implicit request: Http.Request, messages: play.i18n.Messages)
+@import utils.GlobalConfigHelper
+@import helper.{form, CSRF}
+@import views.html.tags.forms.{simple_input, simple_select}
+
+@main {
+
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 id="page-title">@messages("mypesticides.edit.title")</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="@routes.HomeController.index()">@messages("nav.dashboard")</a></li>
+                        <li class="breadcrumb-item"><a href="@routes.MyPesticideController.list()">@messages("mypesticides.management")</a></li>
+                        <li class="breadcrumb-item active">@messages("mypesticides.edit.title")</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title">@messages("mypesticides.details")</h3>
+                        </div>
+
+                        @form(routes.MyPesticideController.update(id)) {
+                            <div class="card-body">
+                                @CSRF.formField
+
+                                @defining({
+                                    import scala.jdk.CollectionConverters._
+                                    pesticides.asInstanceOf[java.util.Map[String, String]].asScala.toSeq
+                                }) { pesticidesSeq =>
+
+                                    @simple_select(
+                                        myPesticideForm("pesticideRegistration.id"),
+                                        messages("mypesticides.pesticide"),
+                                        pesticidesSeq,
+                                        defaultText = messages("mypesticides.pesticide.choose"),
+                                        icon = "fas fa-flask",
+                                        required = true,
+                                        help = Some(messages("mypesticides.pesticide.help"))
+                                    )
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            @simple_input(myPesticideForm("dilution"),
+                                                messages("mypesticides.dilution"),
+                                                icon = "fas fa-tint",
+                                                required = true,
+                                                help = Some(messages("mypesticides.dilution.help")))
+                                        </div>
+                                        <div class="col-md-6">
+                                            @simple_input(myPesticideForm("sprayVolume"),
+                                                messages("mypesticides.spray.volume"),
+                                                icon = "fas fa-spray-can")
+                                        </div>
+                                    </div>
+
+                                    @simple_input(myPesticideForm("notes"),
+                                        messages("mypesticides.notes"),
+                                        icon = "fas fa-sticky-note")
+
+                                }
+                            </div>
+
+                            <div class="card-footer">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fas fa-save mr-2"></i>@messages("mypesticides.save")
+                                </button>
+                                <a href="@routes.MyPesticideController.list()" class="btn btn-secondary ml-2">
+                                    <i class="fas fa-times mr-2"></i>@messages("mypesticides.cancel")
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Delete form -->
+                <div class="col-md-4">
+                    <div class="card card-danger">
+                        <div class="card-header">
+                            <h3 class="card-title">@messages("mypesticides.danger.zone")</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>@messages("mypesticides.delete.warning")</p>
+                            @form(routes.MyPesticideController.delete(id)) {
+                                @CSRF.formField
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('@messages("mypesticides.delete.confirm")')">
+                                    <i class="fas fa-trash mr-2"></i>@messages("mypesticides.delete")
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+}
