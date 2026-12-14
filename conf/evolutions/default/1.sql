@@ -127,6 +127,7 @@ create table work_history (
   field_id                      bigint,
   crop_id                       bigint,
   user_id                       bigint,
+  pesticide_id                  bigint,
   content                       varchar(255),
   constraint pk_work_history primary key (id)
 );
@@ -162,6 +163,9 @@ alter table work_history add constraint fk_work_history_crop_id foreign key (cro
 create index ix_work_history_user_id on work_history (user_id);
 alter table work_history add constraint fk_work_history_user_id foreign key (user_id) references app_user (id) on delete restrict on update restrict;
 
+create index ix_work_history_pesticide_id on work_history (pesticide_id);
+alter table work_history add constraint fk_work_history_pesticide_id foreign key (pesticide_id) references my_pesticide (id) on delete restrict on update restrict;
+
 
 -- !Downs
 
@@ -195,6 +199,9 @@ drop index if exists ix_work_history_crop_id;
 
 alter table if exists work_history drop constraint if exists fk_work_history_user_id;
 drop index if exists ix_work_history_user_id;
+
+alter table if exists work_history drop constraint if exists fk_work_history_pesticide_id;
+drop index if exists ix_work_history_pesticide_id;
 
 -- drop all
 drop table if exists company cascade;

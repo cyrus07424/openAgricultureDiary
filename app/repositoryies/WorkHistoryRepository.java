@@ -34,6 +34,8 @@ public class WorkHistoryRepository {
                     .fetch("user")
                     .fetch("field")
                     .fetch("crop")
+                    .fetch("pesticide")
+                    .fetch("pesticide.pesticideRegistration")
                     .where()
                     .eq("user.id", userId)
                     .ilike("content", "%" + filter + "%")
@@ -53,12 +55,61 @@ public class WorkHistoryRepository {
                     .fetch("user")
                     .fetch("field")
                     .fetch("crop")
+                    .fetch("pesticide")
+                    .fetch("pesticide.pesticideRegistration")
                     .where()
                     .eq("user.id", userId)
                     .ilike("content", "%" + filter + "%")
                     .orderBy(sortBy + " " + order + ", id " + order)
                     .setMaxRows(10000)
                     .findList(), executionContext);
+    }
+
+    /**
+     * Return the work history entries of a user that record a pesticide
+     * application (a pesticide definition is linked), within one calendar
+     * year, oldest first.
+     */
+    public CompletionStage<List<WorkHistory>> pesticideApplicationsByUser(Long userId, int year) {
+        return supplyAsync(() ->
+                DB.find(WorkHistory.class)
+                    .fetch("user")
+                    .fetch("field")
+                    .fetch("crop")
+                    .fetch("pesticide")
+                    .fetch("pesticide.pesticideRegistration")
+                    .where()
+                    .eq("user.id", userId)
+                    .isNotNull("pesticide")
+                    .ge("date", java.time.LocalDate.of(year, 1, 1))
+                    .lt("date", java.time.LocalDate.of(year + 1, 1, 1))
+                    .orderBy("date asc, id asc")
+                    .setMaxRows(10000)
+                    .findList(), executionContext);
+    }
+
+    /**
+     * Return the distinct years in which the user recorded pesticide
+     * applications, most recent first.
+     */
+    public CompletionStage<List<Integer>> pesticideApplicationYears(Long userId) {
+        return supplyAsync(() -> {
+            List<WorkHistory> entries = DB.find(WorkHistory.class)
+                    .select("date")
+                    .where()
+                    .eq("user.id", userId)
+                    .isNotNull("pesticide")
+                    .orderBy("date desc")
+                    .setMaxRows(10000)
+                    .findList();
+            java.util.LinkedHashSet<Integer> years = new java.util.LinkedHashSet<>();
+            for (WorkHistory entry : entries) {
+                if (entry.getDate() != null) {
+                    years.add(entry.getDate().getYear());
+                }
+            }
+            return new java.util.ArrayList<>(years);
+        }, executionContext);
     }
 
     public CompletionStage<Optional<WorkHistory>> lookup(Long id) {
@@ -73,6 +124,7 @@ public class WorkHistoryRepository {
                 DB.find(WorkHistory.class)
                     .fetch("field")
                     .fetch("crop")
+                    .fetch("pesticide")
                     .fetch("user")
                     .where()
                     .eq("id", id)

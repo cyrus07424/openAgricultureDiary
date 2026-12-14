@@ -55,6 +55,7 @@
   <header class="page-hero"><div><div class="eyebrow">@messages("nav.workhistory")</div><h1 id="page-title">@messages("workhistory.management") (@currentPage.getTotalCount)</h1><p>@messages("work.map.hint")</p></div>
     <a href="@routes.WorkHistoryController.create()" id="add" class="btn btn-success" role="button">@messages("workhistory.add.new")</a>
     <a href="@routes.WorkHistoryController.exportCsv(currentSortBy, currentOrder, currentFilter)" class="btn btn-outline-secondary" role="button">@messages("workhistory.export.csv")</a>
+    <a href="@routes.WorkHistoryController.usageSummary(0)" class="btn btn-outline-secondary" role="button">@messages("workhistory.usage.summary")</a>
   </header>
 
   @views.html.field.map(currentPage.getList.asScala.flatMap(work => Option(work.getField())).distinct.toList.asJava)
@@ -93,6 +94,7 @@
           @header("endTime", messages("work.end"))
           @header("field.name", messages("workhistory.field"))
           @header("crop.name", messages("workhistory.crop"))
+          <th scope="col">@messages("workhistory.pesticide")</th>
           @header("content", messages("workhistory.description"))
           <th scope="col">@messages("workhistory.actions")</th>
         </tr>
@@ -116,6 +118,13 @@
             <em>-</em>
           } else {
             @workHistory.getCrop().getName()
+          }
+          </td>
+          <td>
+          @if(workHistory.getPesticide() == null) {
+            <em>-</em>
+          } else {
+            @workHistory.getPesticide().getDisplayLabel()
           }
           </td>
           <td>@workHistory.getContent()</td>

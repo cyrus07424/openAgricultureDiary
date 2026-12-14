@@ -40,6 +40,13 @@ public class WorkHistory extends BaseModel {
     @Constraints.MaxLength(1000)
     private String content;
 
+    /**
+     * Optional link to one of the user's own pesticide definitions,
+     * set when this entry records a pesticide application.
+     */
+    @ManyToOne
+    private MyPesticide pesticide;
+
     @ManyToOne
     private User user;
 
@@ -50,6 +57,7 @@ public class WorkHistory extends BaseModel {
         setField(newWorkHistoryData.getField());
         setCrop(newWorkHistoryData.getCrop());
         setContent(newWorkHistoryData.getContent());
+        setPesticide(newWorkHistoryData.getPesticide());
         setUser(newWorkHistoryData.getUser());
         update();
     }
@@ -92,6 +100,14 @@ public class WorkHistory extends BaseModel {
 
     public void setCrop(Crop crop) {
         this.crop = crop;
+    }
+
+    public MyPesticide getPesticide() {
+        return pesticide;
+    }
+
+    public void setPesticide(MyPesticide pesticide) {
+        this.pesticide = pesticide;
     }
 
     public String getContent() {

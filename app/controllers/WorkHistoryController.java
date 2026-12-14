@@ -19,11 +19,13 @@ import play.mvc.Results;
 import repositoryies.WorkHistoryRepository;
 import repositoryies.FieldRepository;
 import repositoryies.CropRepository;
+import repositoryies.MyPesticideRepository;
 import services.SlackNotificationService;
 import utils.GlobalConfigHelper;
 import views.html.workHistory.createForm;
 import views.html.workHistory.editForm;
 import views.html.workHistory.list;
+import views.html.workHistory.usageSummary;
 
 import javax.inject.Inject;
 import java.util.concurrent.CompletableFuture;
@@ -37,6 +39,7 @@ public class WorkHistoryController extends Controller {
     private final WorkHistoryRepository workHistoryRepository;
     private final FieldRepository fieldRepository;
     private final CropRepository cropRepository;
+    private final MyPesticideRepository myPesticideRepository;
     private final FormFactory formFactory;
     private final ClassLoaderExecutionContext classLoaderExecutionContext;
     private final MessagesApi messagesApi;
@@ -47,12 +50,14 @@ public class WorkHistoryController extends Controller {
                                 WorkHistoryRepository workHistoryRepository,
                                 FieldRepository fieldRepository,
                                 CropRepository cropRepository,
+                                MyPesticideRepository myPesticideRepository,
                                 ClassLoaderExecutionContext classLoaderExecutionContext,
                                 MessagesApi messagesApi,
                                 SlackNotificationService slackNotificationService) {
         this.workHistoryRepository = workHistoryRepository;
         this.fieldRepository = fieldRepository;
         this.cropRepository = cropRepository;
+        this.myPesticideRepository = myPesticideRepository;
         this.formFactory = formFactory;
         this.classLoaderExecutionContext = classLoaderExecutionContext;
         this.messagesApi = messagesApi;
@@ -61,6 +66,23 @@ public class WorkHistoryController extends Controller {
 
     private User getCurrentUser(Http.Request request) {
         return request.attrs().get(AuthenticatedAction.USER_KEY);
+    }
+
+    /**
+     * Normalize the pesticide definition bound from the form: an empty
+     * selection becomes null, and a definition that does not belong to
+     * the current user is dropped instead of being linked.
+     */
+    private CompletionStage<WorkHistory> resolvePesticide(WorkHistory workHistory, User user) {
+        if (workHistory.getPesticide() == null || workHistory.getPesticide().getId() == null) {
+            workHistory.setPesticide(null);
+            return CompletableFuture.completedFuture(workHistory);
+        }
+        Long pesticideId = workHistory.getPesticide().getId();
+        return myPesticideRepository.lookupByUser(pesticideId, user.getId()).thenApply(optional -> {
+            workHistory.setPesticide(optional.orElse(null));
+            return workHistory;
+        });
     }
 
     /**
@@ -143,7 +165,8 @@ public class WorkHistoryController extends Controller {
             try {
                 Map<String, String> fields = fieldRepository.optionsByUser(user.getId()).toCompletableFuture().get();
                 Map<String, String> crops = cropRepository.optionsByUser(user.getId()).toCompletableFuture().get();
-                return ok(editForm.render(id, workHistoryForm, fields, crops, request, messagesApi.preferred(request)));
+                Map<String, String> pesticides = myPesticideRepository.optionsByUser(user.getId()).toCompletableFuture().get();
+                return ok(editForm.render(id, workHistoryForm, fields, crops, pesticides, request, messagesApi.preferred(request)));
             } catch (Exception e) {
                 return internalServerError("Error loading form data");
             }
@@ -163,8 +186,9 @@ public class WorkHistoryController extends Controller {
             try {
                 Map<String, String> fields = fieldRepository.optionsByUser(user.getId()).toCompletableFuture().get();
                 Map<String, String> crops = cropRepository.optionsByUser(user.getId()).toCompletableFuture().get();
+                Map<String, String> pesticides = myPesticideRepository.optionsByUser(user.getId()).toCompletableFuture().get();
                 return java.util.concurrent.CompletableFuture.completedFuture(
-                    badRequest(editForm.render(id, workHistoryForm, fields, crops, request, messagesApi.preferred(request)))
+                    badRequest(editForm.render(id, workHistoryForm, fields, crops, pesticides, request, messagesApi.preferred(request)))
                 );
             } catch (Exception e) {
                 return java.util.concurrent.CompletableFuture.completedFuture(internalServerError("Error loading form data"));
@@ -173,7 +197,8 @@ public class WorkHistoryController extends Controller {
             WorkHistory newWorkHistoryData = workHistoryForm.get();
             newWorkHistoryData.setUser(user); // Ensure the work history belongs to current user
             // Run update operation and then flash and then redirect
-            return workHistoryRepository.updateByUser(id, newWorkHistoryData, user.getId()).thenApplyAsync(data -> {
+            return resolvePesticide(newWorkHistoryData, user).thenComposeAsync(resolved ->
+                workHistoryRepository.updateByUser(id, resolved, user.getId()), classLoaderExecutionContext.current()).thenApplyAsync(data -> {
                 if (data.isEmpty()) {
                     return notFound("WorkHistory not found or you don't have permission to update it");
                 }
@@ -199,13 +224,18 @@ public class WorkHistoryController extends Controller {
         User user = getCurrentUser(request);
         Form<WorkHistory> workHistoryForm = formFactory.form(WorkHistory.class);
         
-        // Get options for fields and crops
+        // Get options for fields, crops and pesticide definitions
         return fieldRepository.optionsByUser(user.getId()).thenCombineAsync(
-            cropRepository.optionsByUser(user.getId()), 
+            cropRepository.optionsByUser(user.getId()),
             (fields, crops) -> {
                 // This is the HTTP rendering thread context
-                return ok(createForm.render(workHistoryForm, fields, crops, request, messagesApi.preferred(request)));
-            }, 
+                try {
+                    Map<String, String> pesticides = myPesticideRepository.optionsByUser(user.getId()).toCompletableFuture().get();
+                    return ok(createForm.render(workHistoryForm, fields, crops, pesticides, request, messagesApi.preferred(request)));
+                } catch (Exception e) {
+                    return internalServerError("Error loading form data");
+                }
+            },
             classLoaderExecutionContext.current()
         );
     }
@@ -230,7 +260,8 @@ public class WorkHistoryController extends Controller {
             try {
                 Map<String, String> fields = fieldRepository.optionsByUser(user.getId()).toCompletableFuture().get();
                 Map<String, String> crops = cropRepository.optionsByUser(user.getId()).toCompletableFuture().get();
-                return ok(createForm.render(workHistoryForm, fields, crops, request, messagesApi.preferred(request)));
+                Map<String, String> pesticides = myPesticideRepository.optionsByUser(user.getId()).toCompletableFuture().get();
+                return ok(createForm.render(workHistoryForm, fields, crops, pesticides, request, messagesApi.preferred(request)));
             } catch (Exception e) {
                 return internalServerError("Error loading form data");
             }
@@ -248,8 +279,9 @@ public class WorkHistoryController extends Controller {
             try {
                 Map<String, String> fields = fieldRepository.optionsByUser(user.getId()).toCompletableFuture().get();
                 Map<String, String> crops = cropRepository.optionsByUser(user.getId()).toCompletableFuture().get();
+                Map<String, String> pesticides = myPesticideRepository.optionsByUser(user.getId()).toCompletableFuture().get();
                 return java.util.concurrent.CompletableFuture.completedFuture(
-                    badRequest(createForm.render(workHistoryForm, fields, crops, request, messagesApi.preferred(request)))
+                    badRequest(createForm.render(workHistoryForm, fields, crops, pesticides, request, messagesApi.preferred(request)))
                 );
             } catch (Exception e) {
                 return java.util.concurrent.CompletableFuture.completedFuture(internalServerError("Error loading form data"));
@@ -264,7 +296,8 @@ public class WorkHistoryController extends Controller {
         boolean continueInput = request.body().asFormUrlEncoded() != null
                 && request.body().asFormUrlEncoded().containsKey("continue");
         // Run insert db operation, then redirect
-        return workHistoryRepository.insert(workHistory).thenApplyAsync(data -> {
+        return resolvePesticide(workHistory, user).thenComposeAsync(resolved ->
+            workHistoryRepository.insert(resolved), classLoaderExecutionContext.current()).thenApplyAsync(data -> {
             // Send Slack notification for work history creation
             slackNotificationService.notifyDataCreation("作業履歴", workHistory.getContent(), user, request)
                 .exceptionally(throwable -> {
@@ -314,6 +347,88 @@ public class WorkHistoryController extends Controller {
                 return GO_WORK_HISTORY_LIST
                         .flashing("success", "Work history has been deleted");
             }, classLoaderExecutionContext.current());
+        }, classLoaderExecutionContext.current());
+    }
+
+    /**
+     * Display the yearly pesticide usage summary: application counts
+     * grouped by pesticide definition, by field and by crop.
+     *
+     * @param year Calendar year to summarize; 0 means the current year
+     */
+    public CompletionStage<Result> usageSummary(Http.Request request, int year) {
+        User user = getCurrentUser(request);
+        int targetYear = year == 0 ? java.time.LocalDate.now().getYear() : year;
+        return workHistoryRepository.pesticideApplicationsByUser(user.getId(), targetYear).thenCombineAsync(
+            workHistoryRepository.pesticideApplicationYears(user.getId()),
+            (entries, years) -> {
+                java.util.Map<String, Long> byPesticide = new java.util.LinkedHashMap<>();
+                java.util.Map<String, Long> byField = new java.util.LinkedHashMap<>();
+                java.util.Map<String, Long> byCrop = new java.util.LinkedHashMap<>();
+                for (WorkHistory entry : entries) {
+                    if (entry.getPesticide() != null) {
+                        byPesticide.merge(entry.getPesticide().getDisplayLabel(), 1L, Long::sum);
+                    }
+                    if (entry.getField() != null) {
+                        byField.merge(entry.getField().getName(), 1L, Long::sum);
+                    }
+                    if (entry.getCrop() != null) {
+                        byCrop.merge(entry.getCrop().getName(), 1L, Long::sum);
+                    }
+                }
+                if (!years.contains(targetYear)) {
+                    years.add(0, targetYear);
+                }
+                return ok(usageSummary.render(targetYear, years, entries.size(), byPesticide, byField, byCrop, request, messagesApi.preferred(request)));
+            },
+            classLoaderExecutionContext.current()
+        );
+    }
+
+    /**
+     * Download the pesticide application records of one year as CSV
+     * (date, field, crop, pesticide, registration number, dilution,
+     * spray volume, work content, recorded by). The file is UTF-8
+     * with a BOM so that spreadsheet applications open it correctly.
+     *
+     * @param year Calendar year to export; 0 means the current year
+     */
+    public CompletionStage<Result> exportApplicationsCsv(Http.Request request, int year) {
+        User user = getCurrentUser(request);
+        int targetYear = year == 0 ? java.time.LocalDate.now().getYear() : year;
+        play.i18n.Messages messages = messagesApi.preferred(request);
+        return workHistoryRepository.pesticideApplicationsByUser(user.getId(), targetYear).thenApplyAsync(entries -> {
+            StringBuilder csv = new StringBuilder();
+            csv.append('\uFEFF');
+            csv.append(String.join(",",
+                    utils.CsvUtils.escape(messages.apply("workhistory.date")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.field")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.crop")),
+                    utils.CsvUtils.escape(messages.apply("mypesticides.pesticide")),
+                    utils.CsvUtils.escape(messages.apply("mypesticides.registration.number")),
+                    utils.CsvUtils.escape(messages.apply("mypesticides.dilution")),
+                    utils.CsvUtils.escape(messages.apply("mypesticides.spray.volume")),
+                    utils.CsvUtils.escape(messages.apply("workhistory.description")),
+                    utils.CsvUtils.escape(messages.apply("pesticideusage.applicant"))));
+            csv.append("\r\n");
+            for (WorkHistory entry : entries) {
+                models.MyPesticide definition = entry.getPesticide();
+                models.PesticideRegistration master = definition == null ? null : definition.getPesticideRegistration();
+                csv.append(String.join(",",
+                        utils.CsvUtils.escape(entry.getDate() == null ? "" : entry.getDate().toString()),
+                        utils.CsvUtils.escape(entry.getField() == null ? "" : entry.getField().getName()),
+                        utils.CsvUtils.escape(entry.getCrop() == null ? "" : entry.getCrop().getName()),
+                        utils.CsvUtils.escape(master == null || master.getPesticideName() == null ? "" : master.getPesticideName()),
+                        utils.CsvUtils.escape(master == null || master.getRegistrationNumber() == null ? "" : master.getRegistrationNumber()),
+                        utils.CsvUtils.escape(definition == null || definition.getDilution() == null ? "" : definition.getDilution()),
+                        utils.CsvUtils.escape(definition == null || definition.getSprayVolume() == null ? "" : definition.getSprayVolume()),
+                        utils.CsvUtils.escape(entry.getContent()),
+                        utils.CsvUtils.escape(entry.getUser() == null ? "" : entry.getUser().getUsername())));
+                csv.append("\r\n");
+            }
+            return ok(csv.toString())
+                    .as("text/csv; charset=UTF-8")
+                    .withHeader("Content-Disposition", "attachment; filename=\"pesticide-applications-" + targetYear + ".csv\"");
         }, classLoaderExecutionContext.current());
     }
 }

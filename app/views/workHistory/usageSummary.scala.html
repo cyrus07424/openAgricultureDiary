@@ -1,0 +1,101 @@
+@(year: Int,
+    years: java.util.List[Integer],
+    totalCount: Int,
+    byPesticide: java.util.Map[String, Long],
+    byField: java.util.Map[String, Long],
+    byCrop: java.util.Map[String, Long])(
+    implicit request: Http.Request,
+    messages: play.i18n.Messages)
+@import utils.GlobalConfigHelper
+
+@summaryTable(title: String, rows: java.util.Map[String, Long]) = {
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">@title</h3>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-bordered table-striped mb-0">
+        <thead>
+          <tr>
+            <th>@messages("pesticideusage.name")</th>
+            <th>@messages("pesticideusage.count")</th>
+          </tr>
+        </thead>
+        <tbody>
+        @for((label, count) <- rows.asScala) {
+          <tr>
+            <td>@label</td>
+            <td>@count</td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+@main {
+
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 id="page-title">@messages("pesticideusage.title", year)</h1>
+        </div>
+        <div class="col-sm-6">
+          <ol class="breadcrumb float-sm-right">
+            <li class="breadcrumb-item"><a href="@routes.HomeController.index()">@messages("nav.dashboard")</a></li>
+            <li class="breadcrumb-item"><a href="@routes.WorkHistoryController.list()">@messages("nav.workhistory")</a></li>
+            <li class="breadcrumb-item active">@messages("workhistory.usage.summary")</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <form class="form-inline" action="@routes.WorkHistoryController.usageSummary(0)" method="GET">
+            <div class="form-group mr-sm-2 mb-2">
+              <label for="year" class="mr-2">@messages("pesticideusage.year")</label>
+              <select id="year" name="year" class="form-control">
+                @for(y <- years.asScala) {
+                  <option value="@y" @if(y == year) { selected }>@y</option>
+                }
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary mb-2">@messages("pesticideusage.show")</button>
+          </form>
+        </div>
+        <div class="col-md-6 text-right">
+          <a href="@routes.WorkHistoryController.exportApplicationsCsv(year)" class="btn btn-outline-secondary" role="button">@messages("pesticideusage.export.csv")</a>
+        </div>
+      </div>
+
+      @if(totalCount == 0) {
+        <div class="callout callout-info">
+          <h5>@messages("list.empty.title")</h5>
+          <p>@messages("pesticideusage.empty.message")</p>
+        </div>
+      } else {
+        <p>@messages("pesticideusage.total", totalCount)</p>
+        <div class="row">
+          <div class="col-md-4">
+            @summaryTable(messages("pesticideusage.by.pesticide"), byPesticide)
+          </div>
+          <div class="col-md-4">
+            @summaryTable(messages("pesticideusage.by.field"), byField)
+          </div>
+          <div class="col-md-4">
+            @summaryTable(messages("pesticideusage.by.crop"), byCrop)
+          </div>
+        </div>
+      }
+
+    </div>
+  </section>
+
+}
