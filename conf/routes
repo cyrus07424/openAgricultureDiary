@@ -87,6 +87,14 @@ POST        /soil-diagnostics/:id               controllers.SoilDiagnosticContro
 # Delete a soil diagnostic
 POST        /soil-diagnostics/:id/delete        controllers.SoilDiagnosticController.delete(request: Request, id:Long)
 
+# My pesticide definitions (a user's own dilution / spray volume per master entry)
+GET         /my-pesticides                      controllers.MyPesticideController.list(request: Request, p:Int ?= 0, s ?= "id", o ?= "asc", f ?= "")
+GET         /my-pesticides/new                  controllers.MyPesticideController.create(request: Request)
+POST        /my-pesticides                      controllers.MyPesticideController.save(request: Request)
+GET         /my-pesticides/:id                  controllers.MyPesticideController.edit(request: Request, id:Long)
+POST        /my-pesticides/:id                  controllers.MyPesticideController.update(request: Request, id:Long)
+POST        /my-pesticides/:id/delete           controllers.MyPesticideController.delete(request: Request, id:Long)
+
 # Pesticide registration management (admin only)
 GET         /pesticides                         controllers.PesticideController.list(request: Request, p:Int ?= 0, s ?= "registrationNumber", o ?= "asc", f ?= "")
 GET         /pesticides/upload                  controllers.PesticideController.showUpload(request: Request)

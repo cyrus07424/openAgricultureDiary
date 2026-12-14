@@ -1,0 +1,204 @@
+@(currentPage: io.ebean.PagedList[MyPesticide],
+    currentSortBy: String,
+    currentOrder: String,
+    currentFilter: String)(
+    implicit request: Http.Request,
+    messages: play.i18n.Messages)
+@import utils.GlobalConfigHelper
+
+@link(newPage:Int, newSortBy:String) = @{
+
+  var sortBy = currentSortBy
+  var order = currentOrder
+
+  if(newSortBy != null) {
+    sortBy = newSortBy
+    if(currentSortBy == newSortBy) {
+      if(currentOrder == "asc") {
+        order = "desc"
+      } else {
+        order = "asc"
+      }
+    } else {
+      order = "asc"
+    }
+  }
+
+  routes.MyPesticideController.list(newPage, sortBy, order, currentFilter)
+
+}
+
+@header(key:String, title:String) = {
+  <th scope="col" class="@key.replace(".","_")">
+    <a class="sort-link @if(currentSortBy != key) { sort-link-inactive }" href="@link(0, key)">@title @sortIcon(key)</a>
+  </th>
+}
+
+
+@sortIcon(key:String) = {
+@if(currentOrder == "asc") {
+  <i class="fa fa-fw fa-caret-down"></i>
+} else {
+  <i class="fa fa-fw fa-caret-up"></i>
+}
+
+}
+
+@main {
+
+  <div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 id="page-title">@Messages("mypesticides.list.title", currentPage.getTotalCount)</h1>
+        </div>
+        <div class="col-sm-6">
+          <ol class="breadcrumb float-sm-right">
+            <li class="breadcrumb-item"><a href="@routes.HomeController.index()">@messages("nav.dashboard")</a></li>
+            <li class="breadcrumb-item active">@messages("nav.mypesticides")</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="content">
+    <div class="container-fluid">
+
+      @request.flash.asScala().get("success").map { successFlashValue =>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="fas fa-check mr-2"></i><strong>@messages("form.success")</strong> @successFlashValue
+          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      }
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">@messages("mypesticides.list.subtitle")</h3>
+          <div class="card-tools">
+            <a href="@routes.MyPesticideController.create()" class="btn btn-primary btn-sm">
+              <i class="fas fa-plus mr-1"></i>@messages("mypesticides.add.button")
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <form action="@link(0, "id")" method="GET">
+                <div class="input-group">
+                  <input type="search" class="form-control" name="f" value="@currentFilter"
+                         placeholder="@messages("mypesticides.filter.placeholder")">
+                  <div class="input-group-append">
+                    <button type="submit" class="btn btn-outline-primary">
+                      <i class="fas fa-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          @if(currentPage.getTotalCount == 0) {
+            <div class="callout callout-info">
+              <h5>@messages("list.empty.title")</h5>
+              <p>@messages("mypesticides.empty.message")</p>
+            </div>
+          } else {
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    @header("pesticideRegistration.pesticideName", messages("mypesticides.pesticide"))
+                    <th>@messages("mypesticides.registration.number")</th>
+                    <th>@messages("mypesticides.crop.name")</th>
+                    @header("dilution", messages("mypesticides.dilution"))
+                    <th>@messages("mypesticides.spray.volume")</th>
+                    <th>@messages("form.actions")</th>
+                  </tr>
+                </thead>
+                <tbody>
+
+                @for(p <- currentPage.getList.asScala) {
+                  <tr>
+                    <td><strong>@if(p.getPesticideRegistration() != null) { @p.getPesticideRegistration().getPesticideName() }</strong></td>
+                    <td>
+                      @if(p.getPesticideRegistration() == null || p.getPesticideRegistration().getRegistrationNumber() == null) {
+                        <span class="text-muted">@messages("form.not.set")</span>
+                      } else {
+                        @p.getPesticideRegistration().getRegistrationNumber()
+                      }
+                    </td>
+                    <td>
+                      @if(p.getPesticideRegistration() == null || p.getPesticideRegistration().getCropName() == null) {
+                        <span class="text-muted">@messages("form.not.set")</span>
+                      } else {
+                        @p.getPesticideRegistration().getCropName()
+                      }
+                    </td>
+                    <td>@p.getDilution()</td>
+                    <td>
+                      @if(p.getSprayVolume() == null) {
+                        <span class="text-muted">@messages("form.not.set")</span>
+                      } else {
+                        @p.getSprayVolume()
+                      }
+                    </td>
+                    <td>
+                      <a href="@routes.MyPesticideController.edit(p.getId())" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit"></i> @messages("form.edit")
+                      </a>
+                    </td>
+                  </tr>
+                }
+
+                </tbody>
+              </table>
+            </div>
+
+            <div class="row">
+              <div class="col-sm-5">
+                <div class="dataTables_info">
+                  @messages("pagination.range", if(currentPage.getTotalCount == 0) 0 else currentPage.getPageIndex * currentPage.getPageSize + 1, Math.min(currentPage.getTotalCount, (currentPage.getPageIndex + 1) * currentPage.getPageSize), currentPage.getTotalCount)
+                </div>
+              </div>
+              <div class="col-sm-7">
+                <nav aria-label="...">
+                  <ul class="pagination pagination-sm float-right">
+                    @if(currentPage.hasPrev) {
+                      <li class="page-item">
+                        <a class="page-link" href="@link(currentPage.getPageIndex - 1, null)">
+                          <i class="fas fa-angle-left"></i>
+                        </a>
+                      </li>
+                    } else {
+                      <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-angle-left"></i></span>
+                      </li>
+                    }
+
+                    @if(currentPage.hasNext) {
+                      <li class="page-item">
+                        <a class="page-link" href="@link(currentPage.getPageIndex + 1, null)">
+                          <i class="fas fa-angle-right"></i>
+                        </a>
+                      </li>
+                    } else {
+                      <li class="page-item disabled">
+                        <span class="page-link"><i class="fas fa-angle-right"></i></span>
+                      </li>
+                    }
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          }
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+}
