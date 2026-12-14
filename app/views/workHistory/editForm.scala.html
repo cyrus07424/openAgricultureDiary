@@ -1,4 +1,4 @@
-@(id: Long, workHistoryForm: Form[models.WorkHistory], fields: Map[String, String], crops: Map[String, String])(implicit request: Http.Request, messages: play.i18n.Messages)
+@(id: Long, workHistoryForm: Form[models.WorkHistory], fields: Map[String, String], crops: Map[String, String], pesticides: Map[String, String])(implicit request: Http.Request, messages: play.i18n.Messages)
 @import utils.GlobalConfigHelper
 
 @import helper._
@@ -38,7 +38,13 @@
             @select(workHistoryForm("crop.id"), options(crops), Symbol("_label") -> messages("workhistory.crop"), Symbol("_default") -> messages("workhistory.crop.choose"), Symbol("_help") -> "")
             </div>
         </div>
-        
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+            @select(workHistoryForm("pesticide.id"), options(pesticides), Symbol("_label") -> messages("workhistory.pesticide"), Symbol("_default") -> messages("workhistory.pesticide.choose"), Symbol("_help") -> messages("workhistory.pesticide.help"))
+            </div>
+        </div>
+
         @presetSelect()
 
         <div class="row">

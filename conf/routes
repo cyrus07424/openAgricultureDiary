@@ -58,6 +58,10 @@ POST        /fields/:id/delete                  controllers.FieldController.dele
 # Work history list (look at the default values for pagination parameters)
 GET         /work-history                       controllers.WorkHistoryController.list(request: Request, p:Int ?= 0, s ?= "date", o ?= "desc", f ?= "")
 
+# Pesticide usage summary and application records export
+GET         /work-history/pesticide-summary     controllers.WorkHistoryController.usageSummary(request: Request, year:Int ?= 0)
+GET         /work-history/pesticide-applications/export controllers.WorkHistoryController.exportApplicationsCsv(request: Request, year:Int ?= 0)
+
 # Add work history
 GET         /work-history/export                controllers.WorkHistoryController.exportCsv(request: Request, s ?= "date", o ?= "desc", f ?= "")
 GET         /work-history/new                   controllers.WorkHistoryController.create(request: Request)
