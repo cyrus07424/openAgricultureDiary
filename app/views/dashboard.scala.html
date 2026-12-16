@@ -17,7 +17,7 @@
     <div class="dashboard-grid">
         <div>
             <div class="section-heading"><h2>@messages("dashboard.farm")</h2><a href="@routes.FieldController.create()">@messages("fields.add.new") <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
-            @views.html.field.map(fields)
+            @views.html.field.map(fields, false, true, "map.empty.dashboard")
             <p class="map-hint"><i class="fas fa-info-circle" aria-hidden="true"></i> @messages("dashboard.map.hint")</p>
         </div>
         <aside class="activity-panel">
