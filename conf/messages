@@ -27,6 +27,7 @@ map.ready=Select a field to see its details. Use the controls to zoom and rotate
 map.error=Map data could not be loaded. Check your connection or try another basemap. Coordinate entry remains available.
 map.unavailable=The map could not start. Check WebGL support and your connection. You can still enter coordinates below.
 map.empty=No fields to display. Add a field or change your search.
+map.empty.dashboard=No fields to display. Add a field.
 map.first=Choose “Select area”, then click two opposite corners of your field.
 map.second=Click the opposite corner to complete the rectangle.
 map.selected=Field area updated. Check the boundary, then save the form.
