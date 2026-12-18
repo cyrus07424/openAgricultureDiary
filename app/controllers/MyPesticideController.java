@@ -17,6 +17,7 @@ import play.mvc.Results;
 import repositoryies.MyPesticideRepository;
 import repositoryies.PesticideRepository;
 import services.SlackNotificationService;
+import utils.DilutionRange;
 import views.html.myPesticide.createForm;
 import views.html.myPesticide.editForm;
 import views.html.myPesticide.list;
@@ -94,6 +95,24 @@ public class MyPesticideController extends Controller {
 
         MyPesticide myPesticide = myPesticideForm.get();
         myPesticide.setUser(user); // Set the current user as the owner
+        Long registrationId = myPesticide.getPesticideRegistration() != null
+                ? myPesticide.getPesticideRegistration().getId() : null;
+        if (registrationId == null) {
+            return insertPesticide(request, myPesticide, user);
+        }
+        return pesticideRepository.findById(registrationId).thenComposeAsync(registration -> {
+            if (registration.isPresent() && !DilutionRange.isWithinRegisteredRange(
+                    registration.get().getDilutionAmount(), myPesticide.getDilution())) {
+                Form<MyPesticide> errorForm = myPesticideForm.withError("dilution", "mypesticides.dilution.outofrange");
+                return pesticideRepository.options().thenApplyAsync(pesticides -> {
+                    return badRequest(createForm.render(errorForm, pesticides, request, messagesApi.preferred(request)));
+                }, classLoaderExecutionContext.current());
+            }
+            return insertPesticide(request, myPesticide, user);
+        }, classLoaderExecutionContext.current());
+    }
+
+    private CompletionStage<Result> insertPesticide(Http.Request request, MyPesticide myPesticide, User user) {
         return myPesticideRepository.insert(myPesticide).thenApplyAsync(data -> {
             slackNotificationService.notifyDataCreation("自分の農薬定義", myPesticide.getDisplayLabel(), user, request)
                 .exceptionally(throwable -> {
@@ -137,7 +156,26 @@ public class MyPesticideController extends Controller {
         } else {
             MyPesticide newData = myPesticideForm.get();
             newData.setUser(user); // Ensure the definition belongs to current user
-            return myPesticideRepository.updateByUser(id, newData, user.getId()).thenApplyAsync(data -> {
+            Long registrationId = newData.getPesticideRegistration() != null
+                    ? newData.getPesticideRegistration().getId() : null;
+            if (registrationId == null) {
+                return updatePesticide(request, id, newData, user);
+            }
+            return pesticideRepository.findById(registrationId).thenComposeAsync(registration -> {
+                if (registration.isPresent() && !DilutionRange.isWithinRegisteredRange(
+                        registration.get().getDilutionAmount(), newData.getDilution())) {
+                    Form<MyPesticide> errorForm = myPesticideForm.withError("dilution", "mypesticides.dilution.outofrange");
+                    return pesticideRepository.options().thenApplyAsync(pesticides -> {
+                        return badRequest(editForm.render(id, errorForm, pesticides, request, messagesApi.preferred(request)));
+                    }, classLoaderExecutionContext.current());
+                }
+                return updatePesticide(request, id, newData, user);
+            }, classLoaderExecutionContext.current());
+        }
+    }
+
+    private CompletionStage<Result> updatePesticide(Http.Request request, Long id, MyPesticide newData, User user) {
+        return myPesticideRepository.updateByUser(id, newData, user.getId()).thenApplyAsync(data -> {
                 if (data.isEmpty()) {
                     return notFound("Pesticide definition not found or you don't have permission to update it");
                 }
@@ -151,7 +189,6 @@ public class MyPesticideController extends Controller {
                 return GO_MY_PESTICIDE_LIST
                         .flashing("success", messagesApi.preferred(request).apply("flash.mypesticide.updated"));
             }, classLoaderExecutionContext.current());
-        }
     }
 
     /**
