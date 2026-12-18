@@ -25,7 +25,7 @@
         </div>
         @if(field.hasErrors) {
             <div class="invalid-feedback">
-                @field.errors.mkString(", ")
+                @field.errors.map(e => messages(e.message)).mkString(", ")
             </div>
         }
     </div>
