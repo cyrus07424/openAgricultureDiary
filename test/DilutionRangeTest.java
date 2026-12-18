@@ -78,6 +78,37 @@ public class DilutionRangeTest {
     }
 
     @Test
+    public void rangeWithUnitOnBothEndpointsIsOneRange() {
+        assertTrue(DilutionRange.isWithinRegisteredRange("1000倍～2000倍", "1500倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000倍～2000倍", "500倍"));
+        assertTrue(DilutionRange.isWithinRegisteredRange("1000～2000倍", "1000倍～2000倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000～2000倍", "1000倍～3000倍"));
+    }
+
+    @Test
+    public void everyUserFactorMustBeWithinRange() {
+        assertTrue(DilutionRange.isWithinRegisteredRange("1000～2000倍", "1500倍・1800倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000～2000倍", "1500倍・500倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000～2000倍", "500倍・1200～1500倍"));
+    }
+
+    @Test
+    public void pairedBoundsFormOneBoundedInterval() {
+        assertTrue(DilutionRange.isWithinRegisteredRange("1000倍以上2000倍以下", "1500倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000倍以上2000倍以下", "500倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000倍以上2000倍以下", "3000倍"));
+    }
+
+    @Test
+    public void exclusiveQualifiersAreNotExactValues() {
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000倍", "1000倍未満"));
+        assertTrue(DilutionRange.isWithinRegisteredRange("1000倍未満", "500倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000倍未満", "1000倍"));
+        assertTrue(DilutionRange.isWithinRegisteredRange("1000倍を超える", "2000倍"));
+        assertFalse(DilutionRange.isWithinRegisteredRange("1000倍を超える", "1000倍"));
+    }
+
+    @Test
     public void parseRangesExtractsIntervals() {
         assertEquals(1, DilutionRange.parseRanges("1000～2000倍").size());
         assertEquals(2, DilutionRange.parseRanges("500倍・1000倍").size());
