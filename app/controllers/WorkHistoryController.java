@@ -362,12 +362,15 @@ public class WorkHistoryController extends Controller {
         return workHistoryRepository.pesticideApplicationsByUser(user.getId(), targetYear).thenCombineAsync(
             workHistoryRepository.pesticideApplicationYears(user.getId()),
             (entries, years) -> {
-                java.util.Map<String, Long> byPesticide = new java.util.LinkedHashMap<>();
                 java.util.Map<String, Long> byField = new java.util.LinkedHashMap<>();
                 java.util.Map<String, Long> byCrop = new java.util.LinkedHashMap<>();
+                java.util.Map<String, models.MyPesticide> pesticideByLabel = new java.util.LinkedHashMap<>();
+                java.util.Map<String, Long> countByLabel = new java.util.LinkedHashMap<>();
                 for (WorkHistory entry : entries) {
                     if (entry.getPesticide() != null) {
-                        byPesticide.merge(entry.getPesticide().getDisplayLabel(), 1L, Long::sum);
+                        String label = entry.getPesticide().getDisplayLabel();
+                        pesticideByLabel.putIfAbsent(label, entry.getPesticide());
+                        countByLabel.merge(label, 1L, Long::sum);
                     }
                     if (entry.getField() != null) {
                         byField.merge(entry.getField().getName(), 1L, Long::sum);
@@ -375,6 +378,17 @@ public class WorkHistoryController extends Controller {
                     if (entry.getCrop() != null) {
                         byCrop.merge(entry.getCrop().getName(), 1L, Long::sum);
                     }
+                }
+                java.util.List<models.PesticideUsageSummaryRow> byPesticide = new java.util.ArrayList<>();
+                for (java.util.Map.Entry<String, Long> row : countByLabel.entrySet()) {
+                    models.MyPesticide definition = pesticideByLabel.get(row.getKey());
+                    String limitText = definition != null && definition.getPesticideRegistration() != null
+                            ? definition.getPesticideRegistration().getMainAgentUsageCount()
+                            : null;
+                    java.util.OptionalInt limit = utils.UsageLimit.parse(limitText);
+                    byPesticide.add(new models.PesticideUsageSummaryRow(
+                            row.getKey(), row.getValue(), limitText,
+                            limit.isPresent() ? limit.getAsInt() : null));
                 }
                 if (!years.contains(targetYear)) {
                     years.add(0, targetYear);
