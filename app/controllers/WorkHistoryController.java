@@ -362,12 +362,18 @@ public class WorkHistoryController extends Controller {
         return workHistoryRepository.pesticideApplicationsByUser(user.getId(), targetYear).thenCombineAsync(
             workHistoryRepository.pesticideApplicationYears(user.getId()),
             (entries, years) -> {
-                java.util.Map<String, Long> byPesticide = new java.util.LinkedHashMap<>();
                 java.util.Map<String, Long> byField = new java.util.LinkedHashMap<>();
                 java.util.Map<String, Long> byCrop = new java.util.LinkedHashMap<>();
+                // Group by definition, not by display label: two definitions can
+                // share a label while pointing at different registrations
+                // (different crops) with different application limits.
+                java.util.Map<Long, models.MyPesticide> pesticideById = new java.util.LinkedHashMap<>();
+                java.util.Map<Long, Long> countById = new java.util.LinkedHashMap<>();
                 for (WorkHistory entry : entries) {
                     if (entry.getPesticide() != null) {
-                        byPesticide.merge(entry.getPesticide().getDisplayLabel(), 1L, Long::sum);
+                        Long definitionId = entry.getPesticide().getId();
+                        pesticideById.putIfAbsent(definitionId, entry.getPesticide());
+                        countById.merge(definitionId, 1L, Long::sum);
                     }
                     if (entry.getField() != null) {
                         byField.merge(entry.getField().getName(), 1L, Long::sum);
@@ -375,6 +381,24 @@ public class WorkHistoryController extends Controller {
                     if (entry.getCrop() != null) {
                         byCrop.merge(entry.getCrop().getName(), 1L, Long::sum);
                     }
+                }
+                java.util.List<models.PesticideUsageSummaryRow> byPesticide = new java.util.ArrayList<>();
+                for (java.util.Map.Entry<Long, Long> row : countById.entrySet()) {
+                    models.MyPesticide definition = pesticideById.get(row.getKey());
+                    models.PesticideRegistration registration =
+                            definition != null ? definition.getPesticideRegistration() : null;
+                    String limitText = registration != null ? registration.getMainAgentUsageCount() : null;
+                    java.util.OptionalInt limit = utils.UsageLimit.parse(limitText);
+                    String label = definition != null ? definition.getDisplayLabel() : "";
+                    // The registered limit applies per crop, so name the crop
+                    // alongside the definition to keep rows distinguishable.
+                    if (registration != null && registration.getCropName() != null
+                            && !registration.getCropName().isEmpty()) {
+                        label = label + " / " + registration.getCropName();
+                    }
+                    byPesticide.add(new models.PesticideUsageSummaryRow(
+                            label, row.getValue(), limitText,
+                            limit.isPresent() ? limit.getAsInt() : null));
                 }
                 if (!years.contains(targetYear)) {
                     years.add(0, targetYear);

@@ -1,7 +1,7 @@
 @(year: Int,
     years: java.util.List[Integer],
     totalCount: Int,
-    byPesticide: java.util.Map[String, Long],
+    byPesticide: java.util.List[models.PesticideUsageSummaryRow],
     byField: java.util.Map[String, Long],
     byCrop: java.util.Map[String, Long])(
     implicit request: Http.Request,
@@ -26,6 +26,34 @@
           <tr>
             <td>@label</td>
             <td>@count</td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+@pesticideTable(title: String, rows: java.util.List[models.PesticideUsageSummaryRow]) = {
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">@title</h3>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-bordered table-striped mb-0">
+        <thead>
+          <tr>
+            <th>@messages("pesticideusage.name")</th>
+            <th>@messages("pesticideusage.count")</th>
+            <th>@messages("pesticideusage.limit")</th>
+          </tr>
+        </thead>
+        <tbody>
+        @for(row <- rows.asScala) {
+          <tr @if(row.isExceeded()) { class="table-danger" }>
+            <td>@row.getLabel()</td>
+            <td>@row.getCount() @if(row.isExceeded()) { <span class="badge badge-danger">@messages("pesticideusage.limit.exceeded")</span> }</td>
+            <td>@if(row.getLimitText() != null) { @row.getLimitText() } else { - }</td>
           </tr>
         }
         </tbody>
@@ -84,7 +112,7 @@
         <p>@messages("pesticideusage.total", totalCount)</p>
         <div class="row">
           <div class="col-md-4">
-            @summaryTable(messages("pesticideusage.by.pesticide"), byPesticide)
+            @pesticideTable(messages("pesticideusage.by.pesticide"), byPesticide)
           </div>
           <div class="col-md-4">
             @summaryTable(messages("pesticideusage.by.field"), byField)
