@@ -41,6 +41,17 @@ public class PreHarvestIntervalTest {
     }
 
     @Test
+    public void commaSeparatedConditionsAreSplit() {
+        assertEquals(7, PreHarvestInterval.parseDays("定植後30日以降，収穫7日前まで").getAsInt());
+        assertEquals(7, PreHarvestInterval.parseDays("定植後30日以降,収穫7日前まで").getAsInt());
+    }
+
+    @Test
+    public void nakaguroJoinedHarvestTermsKeepTheirModifier() {
+        assertEquals(7, PreHarvestInterval.parseDays("収穫・出荷の7日前まで").getAsInt());
+    }
+
+    @Test
     public void harvestWithoutDaysOrDayBeforeHasNoInterval() {
         assertFalse(PreHarvestInterval.parseDays("収穫期まで").isPresent());
     }

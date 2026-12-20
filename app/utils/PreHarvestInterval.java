@@ -46,7 +46,7 @@ public final class PreHarvestInterval {
     }
 
     private static final Pattern DAYS_PATTERN = Pattern.compile("(\\d+)\\s*日");
-    private static final Pattern SEGMENT_SPLIT = Pattern.compile("[、。，;；・\\n]");
+    private static final Pattern SEGMENT_SPLIT = Pattern.compile("[、。，,;；\n]");
 
     /**
      * Extract the pre-harvest interval in days from a registration text.
