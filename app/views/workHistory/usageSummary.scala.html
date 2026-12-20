@@ -46,6 +46,9 @@
             <th>@messages("pesticideusage.name")</th>
             <th>@messages("pesticideusage.count")</th>
             <th>@messages("pesticideusage.limit")</th>
+            <th>@messages("pesticideusage.usagetime")</th>
+            <th>@messages("pesticideusage.lastapplication")</th>
+            <th>@messages("pesticideusage.earliestharvest")</th>
           </tr>
         </thead>
         <tbody>
@@ -54,6 +57,9 @@
             <td>@row.getLabel()</td>
             <td>@row.getCount() @if(row.isExceeded()) { <span class="badge badge-danger">@messages("pesticideusage.limit.exceeded")</span> }</td>
             <td>@if(row.getLimitText() != null) { @row.getLimitText() } else { - }</td>
+            <td>@if(row.getUsageTimeText() != null) { @row.getUsageTimeText() } else { - }</td>
+            <td>@if(row.getLastApplicationDate() != null) { @row.getLastApplicationDate() } else { - }</td>
+            <td>@if(row.getEarliestHarvestDate() != null) { @row.getEarliestHarvestDate() } else { - }</td>
           </tr>
         }
         </tbody>
@@ -111,13 +117,15 @@
       } else {
         <p>@messages("pesticideusage.total", totalCount)</p>
         <div class="row">
-          <div class="col-md-4">
+          <div class="col-md-12">
             @pesticideTable(messages("pesticideusage.by.pesticide"), byPesticide)
           </div>
-          <div class="col-md-4">
+        </div>
+        <div class="row mt-3">
+          <div class="col-md-6">
             @summaryTable(messages("pesticideusage.by.field"), byField)
           </div>
-          <div class="col-md-4">
+          <div class="col-md-6">
             @summaryTable(messages("pesticideusage.by.crop"), byCrop)
           </div>
         </div>
