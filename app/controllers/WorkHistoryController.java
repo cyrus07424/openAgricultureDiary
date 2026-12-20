@@ -369,11 +369,16 @@ public class WorkHistoryController extends Controller {
                 // (different crops) with different application limits.
                 java.util.Map<Long, models.MyPesticide> pesticideById = new java.util.LinkedHashMap<>();
                 java.util.Map<Long, Long> countById = new java.util.LinkedHashMap<>();
+                java.util.Map<Long, java.time.LocalDate> lastDateById = new java.util.LinkedHashMap<>();
                 for (WorkHistory entry : entries) {
                     if (entry.getPesticide() != null) {
                         Long definitionId = entry.getPesticide().getId();
                         pesticideById.putIfAbsent(definitionId, entry.getPesticide());
                         countById.merge(definitionId, 1L, Long::sum);
+                        if (entry.getDate() != null) {
+                            lastDateById.merge(definitionId, entry.getDate(),
+                                    (a, b) -> a.isAfter(b) ? a : b);
+                        }
                     }
                     if (entry.getField() != null) {
                         byField.merge(entry.getField().getName(), 1L, Long::sum);
@@ -396,9 +401,15 @@ public class WorkHistoryController extends Controller {
                             && !registration.getCropName().isEmpty()) {
                         label = label + " / " + registration.getCropName();
                     }
+                    String usageTimeText = registration != null ? registration.getUsageTime() : null;
+                    java.util.OptionalInt interval = utils.PreHarvestInterval.parseDays(usageTimeText);
+                    java.time.LocalDate lastDate = lastDateById.get(row.getKey());
+                    java.time.LocalDate earliestHarvest = interval.isPresent() && lastDate != null
+                            ? lastDate.plusDays(interval.getAsInt()) : null;
                     byPesticide.add(new models.PesticideUsageSummaryRow(
                             label, row.getValue(), limitText,
-                            limit.isPresent() ? limit.getAsInt() : null));
+                            limit.isPresent() ? limit.getAsInt() : null,
+                            usageTimeText, lastDate, earliestHarvest));
                 }
                 if (!years.contains(targetYear)) {
                     years.add(0, targetYear);
