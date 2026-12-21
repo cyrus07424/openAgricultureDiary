@@ -360,6 +360,7 @@ mypesticides.dilution=希釈倍率
 mypesticides.dilution.help=実際に使う希釈倍率を入力します。選択した農薬の登録範囲内で設定してください。
 mypesticides.dilution.outofrange=選択した農薬の登録範囲外の希釈倍率です。登録範囲内の倍率を入力してください。
 mypesticides.spray.volume=散布液量
+mypesticides.required.amount=必要量（目安）
 mypesticides.notes=備考
 mypesticides.create.title=新しい農薬の定義を追加
 mypesticides.create.button=定義を作成
