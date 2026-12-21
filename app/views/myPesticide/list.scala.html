@@ -116,6 +116,7 @@
                     <th>@messages("mypesticides.crop.name")</th>
                     @header("dilution", messages("mypesticides.dilution"))
                     <th>@messages("mypesticides.spray.volume")</th>
+                    <th>@messages("mypesticides.required.amount")</th>
                     <th>@messages("form.actions")</th>
                   </tr>
                 </thead>
@@ -144,6 +145,15 @@
                         <span class="text-muted">@messages("form.not.set")</span>
                       } else {
                         @p.getSprayVolume()
+                      }
+                    </td>
+                    <td>
+                      @defining(utils.DilutionCalculator.estimateText(p.getDilution(), p.getSprayVolume())) { estimate =>
+                        @if(estimate.isEmpty) {
+                          <span class="text-muted">@messages("form.not.set")</span>
+                        } else {
+                          @estimate
+                        }
                       }
                     </td>
                     <td>

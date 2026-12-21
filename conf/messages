@@ -360,6 +360,7 @@ mypesticides.dilution=Dilution
 mypesticides.dilution.help=The dilution you actually apply. Keep it within the registered range shown for the selected pesticide.
 mypesticides.dilution.outofrange=This dilution is outside the registered range for the selected pesticide. Enter a dilution within the registered range.
 mypesticides.spray.volume=Spray Volume
+mypesticides.required.amount=Required Amount (guide)
 mypesticides.notes=Notes
 mypesticides.create.title=Add New Pesticide Definition
 mypesticides.create.button=Create Definition
