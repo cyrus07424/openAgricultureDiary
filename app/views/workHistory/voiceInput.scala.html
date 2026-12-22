@@ -1,0 +1,69 @@
+@()(implicit messages: play.i18n.Messages)
+
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <button type="button" id="voiceInputButton" class="btn btn-outline-secondary btn-sm">@messages("workhistory.voice.button")</button>
+        <span id="voiceInputStatus" class="ml-2 text-muted" role="status"></span>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var button = document.getElementById("voiceInputButton");
+        var status = document.getElementById("voiceInputStatus");
+        var content = document.getElementById("content");
+        if (!button || !content) {
+            return;
+        }
+        var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) {
+            button.disabled = true;
+            if (status) {
+                status.textContent = "@messages("workhistory.voice.unsupported")";
+            }
+            return;
+        }
+        var recognition = null;
+        var listening = false;
+        function setListening(on) {
+            listening = on;
+            button.textContent = on ? "@messages("workhistory.voice.stop")" : "@messages("workhistory.voice.button")";
+            if (status) {
+                status.textContent = on ? "@messages("workhistory.voice.listening")" : "";
+            }
+        }
+        button.addEventListener("click", function () {
+            if (listening && recognition) {
+                recognition.stop();
+                return;
+            }
+            recognition = new Recognition();
+            var lang = (document.documentElement.lang || "").toLowerCase();
+            recognition.lang = lang.indexOf("ja") === 0 ? "ja-JP" : "en-US";
+            recognition.interimResults = false;
+            recognition.continuous = false;
+            recognition.addEventListener("result", function (event) {
+                var transcript = "";
+                for (var i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                }
+                transcript = transcript.trim();
+                if (!transcript) {
+                    return;
+                }
+                if (content.value.trim() === "") {
+                    content.value = transcript;
+                } else {
+                    content.value = content.value.replace(/\s+$/, "") + "\n" + transcript;
+                }
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                content.focus();
+            });
+            recognition.addEventListener("end", function () { setListening(false); });
+            recognition.addEventListener("error", function () { setListening(false); });
+            setListening(true);
+            recognition.start();
+        });
+    });
+</script>
