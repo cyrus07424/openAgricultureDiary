@@ -1,0 +1,9 @@
+@()(implicit messages: play.i18n.Messages)
+
+<div class="row">
+    <div class="col-md-8 mb-3">
+        <span id="draftSaveStatus" class="text-muted" role="status" data-restored-message="@messages("workhistory.draft.restored")"></span>
+        <button type="button" id="draftClearButton" class="btn btn-link btn-sm" hidden>@messages("workhistory.draft.clear")</button>
+    </div>
+</div>
+<script src="@routes.Assets.versioned("javascripts/work-history-draft.js")"></script>
