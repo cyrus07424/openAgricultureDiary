@@ -8,6 +8,7 @@ import models.MyPesticide;
 
 import javax.inject.Inject;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
@@ -45,6 +46,16 @@ public class MyPesticideRepository {
                     .setFirstRow(page * pageSize)
                     .setMaxRows(pageSize)
                     .findPagedList(), executionContext);
+    }
+
+    public CompletionStage<List<MyPesticide>> listByUser(Long userId) {
+        return supplyAsync(() -> DB.find(MyPesticide.class)
+                .fetch("pesticideRegistration")
+                .fetch("user")
+                .where().eq("user.id", userId)
+                .orderBy("id")
+                .setMaxRows(10000)
+                .findList(), executionContext);
     }
 
     /**

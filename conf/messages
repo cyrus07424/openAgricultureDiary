@@ -57,6 +57,7 @@ nav.mypesticides=My Pesticides
 nav.logout=Logout
 nav.language=Language
 nav.dashboard=Dashboard
+nav.backup=Backup (JSON)
 
 # Authentication
 auth.login=Login

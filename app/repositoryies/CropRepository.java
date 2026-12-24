@@ -7,6 +7,7 @@ import io.ebean.Transaction;
 import models.Crop;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Optional;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -72,6 +73,15 @@ public class CropRepository {
     /**
      * Lookup a crop by ID and ensure it belongs to the specified user
      */
+    public CompletionStage<List<Crop>> listByUser(Long userId) {
+        return supplyAsync(() -> DB.find(Crop.class)
+                .fetch("user")
+                .where().eq("user.id", userId)
+                .orderBy("name, id")
+                .setMaxRows(10000)
+                .findList(), executionContext);
+    }
+
     public CompletionStage<Optional<Crop>> lookupByUser(Long id, Long userId) {
         return supplyAsync(() -> 
                 DB.find(Crop.class)
