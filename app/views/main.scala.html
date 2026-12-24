@@ -120,6 +120,12 @@
                 </a>
               </li>
               <li class="nav-item">
+                <a href="@routes.BackupController.exportJson()" class="nav-link">
+                  <i class="nav-icon fas fa-download"></i>
+                  <p>@messages("nav.backup")</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href="@routes.WorkHistoryController.usageSummary()" class="nav-link">
                   <i class="nav-icon fas fa-chart-bar"></i>
                   <p>@messages("workhistory.usage.summary")</p>

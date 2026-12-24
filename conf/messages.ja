@@ -57,6 +57,7 @@ nav.mypesticides=自分の農薬
 nav.logout=ログアウト
 nav.language=言語
 nav.dashboard=ダッシュボード
+nav.backup=バックアップ（JSON）
 
 # Authentication
 auth.login=ログイン

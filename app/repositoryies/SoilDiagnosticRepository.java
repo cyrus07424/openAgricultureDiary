@@ -7,6 +7,7 @@ import io.ebean.Transaction;
 import models.SoilDiagnostic;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 
@@ -49,6 +50,16 @@ public class SoilDiagnosticRepository {
     /**
      * Lookup a soil diagnostic by ID and ensure it belongs to the specified user
      */
+    public CompletionStage<List<SoilDiagnostic>> listByUser(Long userId) {
+        return supplyAsync(() -> DB.find(SoilDiagnostic.class)
+                .fetch("user")
+                .fetch("field")
+                .where().eq("user.id", userId)
+                .orderBy("diagnosticDate, id")
+                .setMaxRows(10000)
+                .findList(), executionContext);
+    }
+
     public CompletionStage<Optional<SoilDiagnostic>> lookupByUser(Long id, Long userId) {
         return supplyAsync(() -> 
                 DB.find(SoilDiagnostic.class)
