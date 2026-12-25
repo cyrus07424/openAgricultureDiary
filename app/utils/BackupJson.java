@@ -155,6 +155,8 @@ public final class BackupJson {
                 .append(", \"pesticideName\": ").append(str(r == null ? null : r.getPesticideName()))
                 .append(", \"dilution\": ").append(str(m.getDilution()))
                 .append(", \"sprayVolume\": ").append(str(m.getSprayVolume()))
+                .append(", \"stockQuantity\": ").append(dec(m.getStockQuantity()))
+                .append(", \"stockUnit\": ").append(str(m.getStockUnit()))
                 .append(", \"notes\": ").append(str(m.getNotes()))
                 .append("}");
         }
