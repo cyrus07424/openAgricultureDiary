@@ -6,6 +6,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import play.data.validation.Constraints;
 
+import java.math.BigDecimal;
+
 /**
  * A user's own pesticide definition: one entry of the pesticide
  * registration master combined with the dilution and spray volume
@@ -32,6 +34,14 @@ public class MyPesticide extends BaseModel {
     @Constraints.MaxLength(1000)
     private String notes;
 
+    @Constraints.Min(0)
+    @Column(name = "stock_quantity")
+    private BigDecimal stockQuantity;
+
+    @Constraints.MaxLength(50)
+    @Column(name = "stock_unit")
+    private String stockUnit;
+
     @ManyToOne
     private User user;
 
@@ -40,6 +50,8 @@ public class MyPesticide extends BaseModel {
         setDilution(newData.getDilution());
         setSprayVolume(newData.getSprayVolume());
         setNotes(newData.getNotes());
+        setStockQuantity(newData.getStockQuantity());
+        setStockUnit(newData.getStockUnit());
         setUser(newData.getUser());
         update();
     }
@@ -88,6 +100,37 @@ public class MyPesticide extends BaseModel {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    /**
+     * Human-readable current stock, e.g. "1.5 L". Returns an empty
+     * string when no stock quantity has been recorded.
+     */
+    public String getStockText() {
+        if (stockQuantity == null) {
+            return "";
+        }
+        String quantity = stockQuantity.stripTrailingZeros().toPlainString();
+        if (stockUnit == null || stockUnit.isBlank()) {
+            return quantity;
+        }
+        return quantity + " " + stockUnit.trim();
+    }
+
+    public BigDecimal getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public void setStockQuantity(BigDecimal stockQuantity) {
+        this.stockQuantity = stockQuantity;
+    }
+
+    public String getStockUnit() {
+        return stockUnit;
+    }
+
+    public void setStockUnit(String stockUnit) {
+        this.stockUnit = stockUnit;
     }
 
     public User getUser() {

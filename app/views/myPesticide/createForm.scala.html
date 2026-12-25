@@ -65,6 +65,20 @@
                                         </div>
                                     </div>
 
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            @simple_input(myPesticideForm("stockQuantity"),
+                                                messages("mypesticides.stock.quantity"),
+                                                icon = "fas fa-boxes",
+                                                help = Some(messages("mypesticides.stock.help")))
+                                        </div>
+                                        <div class="col-md-6">
+                                            @simple_input(myPesticideForm("stockUnit"),
+                                                messages("mypesticides.stock.unit"),
+                                                icon = "fas fa-balance-scale")
+                                        </div>
+                                    </div>
+
                                     @simple_input(myPesticideForm("notes"),
                                         messages("mypesticides.notes"),
                                         icon = "fas fa-sticky-note")

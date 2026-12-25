@@ -117,6 +117,7 @@
                     @header("dilution", messages("mypesticides.dilution"))
                     <th>@messages("mypesticides.spray.volume")</th>
                     <th>@messages("mypesticides.required.amount")</th>
+                    <th>@messages("mypesticides.stock")</th>
                     <th>@messages("form.actions")</th>
                   </tr>
                 </thead>
@@ -154,6 +155,13 @@
                         } else {
                           @estimate
                         }
+                      }
+                    </td>
+                    <td>
+                      @if(p.getStockText().isEmpty) {
+                        <span class="text-muted">@messages("form.not.set")</span>
+                      } else {
+                        @p.getStockText()
                       }
                     </td>
                     <td>
