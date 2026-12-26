@@ -117,6 +117,23 @@ public class MyPesticide extends BaseModel {
         return quantity + " " + stockUnit.trim();
     }
 
+    /**
+     * Deduct the estimated amount for one application from the
+     * recorded stock and persist the result. Returns false (and
+     * changes nothing) when no deduction can be computed; see
+     * utils.StockDeduction for the conservative rules.
+     */
+    public boolean deductEstimatedStock() {
+        java.util.Optional<BigDecimal> remaining = utils.StockDeduction.quantityAfterUse(
+                stockQuantity, stockUnit, dilution, sprayVolume);
+        if (remaining.isEmpty()) {
+            return false;
+        }
+        setStockQuantity(remaining.get());
+        update();
+        return true;
+    }
+
     public BigDecimal getStockQuantity() {
         return stockQuantity;
     }
