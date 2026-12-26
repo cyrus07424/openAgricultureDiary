@@ -72,6 +72,33 @@ public class MyPesticideRepository {
                     .findOneOrEmpty(), executionContext);
     }
 
+    /**
+     * Deduct the estimated amount for one application from the stock
+     * of a definition belonging to the specified user. Returns false
+     * when the definition is not found or no deduction can be computed.
+     */
+    public CompletionStage<Boolean> deductStockForApplication(Long id, Long userId) {
+        return supplyAsync(() -> {
+            Transaction txn = DB.beginTransaction();
+            boolean deducted = false;
+            try {
+                MyPesticide saved = DB.find(MyPesticide.class)
+                        .fetch("user")
+                        .where()
+                        .eq("id", id)
+                        .eq("user.id", userId)
+                        .findOne();
+                if (saved != null) {
+                    deducted = saved.deductEstimatedStock();
+                }
+                txn.commit();
+            } finally {
+                txn.end();
+            }
+            return deducted;
+        }, executionContext);
+    }
+
     public CompletionStage<Long> insert(MyPesticide myPesticide) {
         return supplyAsync(() -> {
             myPesticide.save();

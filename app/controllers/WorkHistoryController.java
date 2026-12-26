@@ -295,9 +295,18 @@ public class WorkHistoryController extends Controller {
         // copy action) so similar entries can be recorded with less retyping.
         boolean continueInput = request.body().asFormUrlEncoded() != null
                 && request.body().asFormUrlEncoded().containsKey("continue");
-        // Run insert db operation, then redirect
+        // Run insert db operation, then deduct the estimated amount
+        // from the linked pesticide definition's stock (new entries
+        // only; edits and deletions do not adjust stock), then redirect
         return resolvePesticide(workHistory, user).thenComposeAsync(resolved ->
-            workHistoryRepository.insert(resolved), classLoaderExecutionContext.current()).thenApplyAsync(data -> {
+            workHistoryRepository.insert(resolved).thenCompose(newId -> {
+                if (resolved.getPesticide() == null) {
+                    return java.util.concurrent.CompletableFuture.completedFuture(newId);
+                }
+                return myPesticideRepository
+                        .deductStockForApplication(resolved.getPesticide().getId(), user.getId())
+                        .thenApply(deducted -> newId);
+            }), classLoaderExecutionContext.current()).thenApplyAsync(data -> {
             // Send Slack notification for work history creation
             slackNotificationService.notifyDataCreation("作業履歴", workHistory.getContent(), user, request)
                 .exceptionally(throwable -> {
