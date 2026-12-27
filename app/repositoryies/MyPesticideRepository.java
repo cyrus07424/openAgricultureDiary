@@ -99,6 +99,35 @@ public class MyPesticideRepository {
         }, executionContext);
     }
 
+    /**
+     * Return the estimated amount for one application to the stock of
+     * a definition belonging to the specified user; the inverse of
+     * {@link #deductStockForApplication(Long, Long)}. Returns false
+     * when the definition is not found or no restoration can be
+     * computed.
+     */
+    public CompletionStage<Boolean> restoreStockForApplication(Long id, Long userId) {
+        return supplyAsync(() -> {
+            Transaction txn = DB.beginTransaction();
+            boolean restored = false;
+            try {
+                MyPesticide saved = DB.find(MyPesticide.class)
+                        .fetch("user")
+                        .where()
+                        .eq("id", id)
+                        .eq("user.id", userId)
+                        .findOne();
+                if (saved != null) {
+                    restored = saved.restoreEstimatedStock();
+                }
+                txn.commit();
+            } finally {
+                txn.end();
+            }
+            return restored;
+        }, executionContext);
+    }
+
     public CompletionStage<Long> insert(MyPesticide myPesticide) {
         return supplyAsync(() -> {
             myPesticide.save();

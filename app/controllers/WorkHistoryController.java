@@ -196,9 +196,32 @@ public class WorkHistoryController extends Controller {
         } else {
             WorkHistory newWorkHistoryData = workHistoryForm.get();
             newWorkHistoryData.setUser(user); // Ensure the work history belongs to current user
-            // Run update operation and then flash and then redirect
-            return resolvePesticide(newWorkHistoryData, user).thenComposeAsync(resolved ->
-                workHistoryRepository.updateByUser(id, resolved, user.getId()), classLoaderExecutionContext.current()).thenApplyAsync(data -> {
+            // Run update operation, then re-adjust the pesticide stock:
+            // return the previous definition's estimated amount and
+            // deduct the updated definition's estimated amount, so an
+            // edit keeps the recorded stock in step with the entry.
+            return workHistoryRepository.lookupByUser(id, user.getId()).thenComposeAsync(oldOptional -> {
+                Long oldPesticideId = oldOptional
+                        .map(old -> old.getPesticide() != null ? old.getPesticide().getId() : null)
+                        .orElse(null);
+                return resolvePesticide(newWorkHistoryData, user).thenComposeAsync(resolved ->
+                    workHistoryRepository.updateByUser(id, resolved, user.getId()).thenComposeAsync(data -> {
+                        if (data.isEmpty()) {
+                            return CompletableFuture.completedFuture(data);
+                        }
+                        CompletionStage<Boolean> restored = oldPesticideId == null
+                                ? CompletableFuture.completedFuture(false)
+                                : myPesticideRepository.restoreStockForApplication(oldPesticideId, user.getId());
+                        return restored.thenCompose(ignored -> {
+                            if (resolved.getPesticide() == null) {
+                                return CompletableFuture.completedFuture(data);
+                            }
+                            return myPesticideRepository
+                                    .deductStockForApplication(resolved.getPesticide().getId(), user.getId())
+                                    .thenApply(deducted -> data);
+                        });
+                    }), classLoaderExecutionContext.current());
+            }, classLoaderExecutionContext.current()).thenApplyAsync(data -> {
                 if (data.isEmpty()) {
                     return notFound("WorkHistory not found or you don't have permission to update it");
                 }
@@ -296,8 +319,8 @@ public class WorkHistoryController extends Controller {
         boolean continueInput = request.body().asFormUrlEncoded() != null
                 && request.body().asFormUrlEncoded().containsKey("continue");
         // Run insert db operation, then deduct the estimated amount
-        // from the linked pesticide definition's stock (new entries
-        // only; edits and deletions do not adjust stock), then redirect
+        // from the linked pesticide definition's stock, then redirect
+        // (edits and deletions re-adjust the stock in their handlers)
         return resolvePesticide(workHistory, user).thenComposeAsync(resolved ->
             workHistoryRepository.insert(resolved).thenCompose(newId -> {
                 if (resolved.getPesticide() == null) {
@@ -338,9 +361,20 @@ public class WorkHistoryController extends Controller {
             
             WorkHistory workHistory = workHistoryOptional.get();
             String workHistoryContent = workHistory.getContent();
-            
-            // Run delete db operation, then redirect
-            return workHistoryRepository.deleteByUser(id, user.getId()).thenApplyAsync(success -> {
+            Long linkedPesticideId = workHistory.getPesticide() != null
+                    ? workHistory.getPesticide().getId() : null;
+
+            // Run delete db operation, then return the estimated amount
+            // that was deducted for this entry to the definition's
+            // stock, then redirect
+            return workHistoryRepository.deleteByUser(id, user.getId()).thenComposeAsync(success -> {
+                if (!success || linkedPesticideId == null) {
+                    return CompletableFuture.completedFuture(success);
+                }
+                return myPesticideRepository
+                        .restoreStockForApplication(linkedPesticideId, user.getId())
+                        .thenApply(restored -> success);
+            }, classLoaderExecutionContext.current()).thenApplyAsync(success -> {
                 if (!success) {
                     return notFound("Work history not found or you don't have permission to delete it");
                 }

@@ -47,6 +47,36 @@ public final class StockDeduction {
         return Optional.of(remaining.setScale(3, RoundingMode.HALF_UP).stripTrailingZeros());
     }
 
+    /**
+     * Computes the stock quantity after returning one application, the
+     * inverse of {@link #quantityAfterUse}: used when a work history
+     * entry that deducted stock is deleted, or before re-deducting
+     * when such an entry is edited. The same conservative rules apply
+     * (volume units only, estimable definitions only). Because the
+     * original deduction is clamped at zero, restoring after a
+     * clamped deduction can add back up to the full estimate; the
+     * stock figures are estimates throughout, so this stays an
+     * estimate-based adjustment rather than an exact ledger.
+     */
+    public static Optional<BigDecimal> quantityAfterRestore(BigDecimal stockQuantity, String stockUnit,
+                                                            String dilution, String sprayVolume) {
+        if (stockQuantity == null) {
+            return Optional.empty();
+        }
+        OptionalDouble divisor = millilitresPerStockUnit(stockUnit);
+        if (divisor.isEmpty()) {
+            return Optional.empty();
+        }
+        OptionalDouble usedMl = DilutionCalculator.estimateMl(dilution, sprayVolume);
+        if (usedMl.isEmpty()) {
+            return Optional.empty();
+        }
+        BigDecimal restored = BigDecimal.valueOf(usedMl.getAsDouble())
+                .divide(BigDecimal.valueOf(divisor.getAsDouble()), 6, RoundingMode.HALF_UP);
+        return Optional.of(stockQuantity.add(restored)
+                .setScale(3, RoundingMode.HALF_UP).stripTrailingZeros());
+    }
+
     private static OptionalDouble millilitresPerStockUnit(String stockUnit) {
         if (stockUnit == null) {
             return OptionalDouble.empty();

@@ -134,6 +134,24 @@ public class MyPesticide extends BaseModel {
         return true;
     }
 
+    /**
+     * Return the estimated amount for one application to the recorded
+     * stock and persist the result; the inverse of
+     * {@link #deductEstimatedStock()}, used when a linked work history
+     * entry is deleted or edited. Returns false (and changes nothing)
+     * when no restoration can be computed.
+     */
+    public boolean restoreEstimatedStock() {
+        java.util.Optional<BigDecimal> restored = utils.StockDeduction.quantityAfterRestore(
+                stockQuantity, stockUnit, dilution, sprayVolume);
+        if (restored.isEmpty()) {
+            return false;
+        }
+        setStockQuantity(restored.get());
+        update();
+        return true;
+    }
+
     public BigDecimal getStockQuantity() {
         return stockQuantity;
     }
