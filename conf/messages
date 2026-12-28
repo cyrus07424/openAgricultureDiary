@@ -58,6 +58,15 @@ nav.logout=Logout
 nav.language=Language
 nav.dashboard=Dashboard
 nav.backup=Backup (JSON)
+nav.backup.import=Restore from backup
+backup.import.title=Restore from backup (JSON)
+backup.import.description=Upload a backup JSON exported from this app. Crops and fields are restored as new records owned by you; existing records are never overwritten. Work histories, soil diagnostics and my pesticide definitions are not restored yet.
+backup.import.file=Backup JSON file
+backup.import.submit=Restore
+backup.import.cancel=Cancel
+backup.import.error.nofile=Please choose a backup JSON file.
+backup.import.error.invalid=The uploaded file is not a valid backup JSON.
+backup.import.success=Restored {0} crops and {1} fields. Skipped {2} invalid entries; {3} entries of other record types are not restored yet.
 
 # Authentication
 auth.login=Login

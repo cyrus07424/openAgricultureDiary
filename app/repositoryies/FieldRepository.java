@@ -151,6 +151,22 @@ public class FieldRepository {
         }, executionContext);
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong IMPORT_ID = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Insert a field restored from a backup import (issue #116). Unlike
+     * {@link #insert}, ids are monotonic so several records restored in
+     * the same millisecond cannot collide.
+     */
+    public CompletionStage<Long> insertForImport(Field field) {
+        return supplyAsync(() -> {
+            long id = IMPORT_ID.updateAndGet(last -> Math.max(last + 1, System.currentTimeMillis()));
+            field.setId(id);
+            DB.insert(field);
+            return field.getId();
+        }, executionContext);
+    }
+
     /**
      * Get options for fields belonging to a specific user
      */

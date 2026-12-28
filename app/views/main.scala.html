@@ -126,6 +126,12 @@
                 </a>
               </li>
               <li class="nav-item">
+                <a href="@routes.BackupController.showImport()" class="nav-link">
+                  <i class="nav-icon fas fa-upload"></i>
+                  <p>@messages("nav.backup.import")</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href="@routes.WorkHistoryController.usageSummary()" class="nav-link">
                   <i class="nav-icon fas fa-chart-bar"></i>
                   <p>@messages("workhistory.usage.summary")</p>

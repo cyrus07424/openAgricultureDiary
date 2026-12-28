@@ -1,0 +1,68 @@
+@(importForm: Form[forms.BackupImportForm])(implicit request: Http.Request, messages: play.i18n.Messages)
+@import utils.GlobalConfigHelper
+@import helper._
+
+@implicitField: FieldConstructor = @{ FieldConstructor(tags.forms.field_constructor.render) }
+
+@main {
+
+  <h1 class="my-3" id="page-title">@messages("backup.import.title")</h1>
+
+  @request.flash.asScala().get("success").map { successFlashValue =>
+    <div class="alert alert-success" role="alert">
+      @successFlashValue
+    </div>
+  }
+
+  @request.flash.asScala().get("error").map { errorFlashValue =>
+    <div class="alert alert-danger" role="alert">
+      @errorFlashValue
+    </div>
+  }
+
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-body">
+          <div class="alert alert-info" role="alert">
+            <p class="mb-0">@messages("backup.import.description")</p>
+          </div>
+
+          @form(action = routes.BackupController.importJson(), Symbol("enctype") -> "multipart/form-data") {
+
+            @if(importForm.hasGlobalErrors) {
+              <div class="alert alert-danger">
+                @for(error <- importForm.globalErrors) {
+                  @error.message
+                }
+              </div>
+            }
+
+            @CSRF.formField
+
+            <div class="form-group mb-3">
+              <label for="file">@messages("backup.import.file")</label>
+              <input type="file"
+                     id="file"
+                     name="file"
+                     class="form-control @if(importForm("file").hasErrors) { is-invalid }"
+                     accept=".json,application/json"
+                     required>
+              @if(importForm("file").hasErrors) {
+                <div class="invalid-feedback d-block">
+                  @importForm("file").errors.map(_.message).mkString(", ")
+                </div>
+              }
+            </div>
+
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary">@messages("backup.import.submit")</button>
+              <a href="@routes.DashboardController.index()" class="btn btn-secondary ml-2">@messages("backup.import.cancel")</a>
+            </div>
+
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

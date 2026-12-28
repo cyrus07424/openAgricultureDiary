@@ -58,6 +58,15 @@ nav.logout=ログアウト
 nav.language=言語
 nav.dashboard=ダッシュボード
 nav.backup=バックアップ（JSON）
+nav.backup.import=バックアップから復元
+backup.import.title=バックアップから復元（JSON）
+backup.import.description=このアプリからエクスポートしたバックアップJSONをアップロードしてください。作物と圃場が、あなたの新しい記録として復元されます（既存の記録は上書きされません）。作業履歴・土壌診断履歴・自分の農薬はまだ復元対象外です。
+backup.import.file=バックアップJSONファイル
+backup.import.submit=復元する
+backup.import.cancel=キャンセル
+backup.import.error.nofile=バックアップJSONファイルを選択してください。
+backup.import.error.invalid=アップロードされたファイルは有効なバックアップJSONではありません。
+backup.import.success=作物{0}件・圃場{1}件を復元しました。不正な{2}件はスキップし、他の種類の{3}件はまだ復元対象外です。
 
 # Authentication
 auth.login=ログイン
