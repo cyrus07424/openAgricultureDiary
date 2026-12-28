@@ -177,6 +177,22 @@ public class CropRepository {
         }, executionContext);
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong IMPORT_ID = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Insert a crop restored from a backup import (issue #116). Unlike
+     * {@link #insert}, ids are monotonic so several records restored in
+     * the same millisecond cannot collide.
+     */
+    public CompletionStage<Long> insertForImport(Crop crop) {
+        return supplyAsync(() -> {
+            long id = IMPORT_ID.updateAndGet(last -> Math.max(last + 1, System.currentTimeMillis()));
+            crop.setId(id);
+            DB.insert(crop);
+            return crop.getId();
+        }, executionContext);
+    }
+
     /**
      * Get options for crops belonging to a specific user
      */
