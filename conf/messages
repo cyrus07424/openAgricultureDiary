@@ -60,13 +60,13 @@ nav.dashboard=Dashboard
 nav.backup=Backup (JSON)
 nav.backup.import=Restore from backup
 backup.import.title=Restore from backup (JSON)
-backup.import.description=Upload a backup JSON exported from this app. Crops and fields are restored as new records owned by you; existing records are never overwritten. Work histories, soil diagnostics and my pesticide definitions are not restored yet.
+backup.import.description=Upload a backup JSON exported from this app. Crops, fields, work histories, soil diagnostics and my pesticide definitions are restored as new records owned by you; existing records are never overwritten. My pesticide definitions are linked to the pesticide registration master by registration number, and entries whose references cannot be restored are skipped.
 backup.import.file=Backup JSON file
 backup.import.submit=Restore
 backup.import.cancel=Cancel
 backup.import.error.nofile=Please choose a backup JSON file.
 backup.import.error.invalid=The uploaded file is not a valid backup JSON.
-backup.import.success=Restored {0} crops and {1} fields. Skipped {2} invalid entries; {3} entries of other record types are not restored yet.
+backup.import.success=Restored {0} crops, {1} fields, {2} work histories, {3} soil diagnostics and {4} my pesticide definitions. Skipped {5} entries that could not be restored.
 
 # Authentication
 auth.login=Login

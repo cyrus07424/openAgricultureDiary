@@ -156,4 +156,20 @@ public class SoilDiagnosticRepository {
              return soilDiagnostic.getId();
         }, executionContext);
     }
+
+    private static final java.util.concurrent.atomic.AtomicLong IMPORT_ID = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Insert a soil diagnostic restored from a backup import (issue #116).
+     * Ids are monotonic so several records restored in the same
+     * millisecond cannot collide.
+     */
+    public CompletionStage<Long> insertForImport(SoilDiagnostic soilDiagnostic) {
+        return supplyAsync(() -> {
+            long id = IMPORT_ID.updateAndGet(last -> Math.max(last + 1, System.currentTimeMillis()));
+            soilDiagnostic.setId(id);
+            DB.insert(soilDiagnostic);
+            return soilDiagnostic.getId();
+        }, executionContext);
+    }
 }

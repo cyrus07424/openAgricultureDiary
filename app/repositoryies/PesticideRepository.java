@@ -28,6 +28,12 @@ public class PesticideRepository {
         return supplyAsync(() -> DB.find(PesticideRegistration.class).setId(id).findOneOrEmpty(), executionContext);
     }
 
+    public CompletionStage<Optional<PesticideRegistration>> findByRegistrationNumber(String registrationNumber) {
+        return supplyAsync(() -> DB.find(PesticideRegistration.class)
+                .where().eq("registrationNumber", registrationNumber)
+                .findOneOrEmpty(), executionContext);
+    }
+
     public CompletionStage<PagedList<PesticideRegistration>> page(int page, int pageSize, String sortBy, String order, String filter) {
         return supplyAsync(() -> {
             var query = DB.find(PesticideRegistration.class);

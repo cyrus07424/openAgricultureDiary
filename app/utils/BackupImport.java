@@ -4,9 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import models.Crop;
 import models.Field;
+import models.MyPesticide;
+import models.SoilDiagnostic;
+import models.WorkHistory;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Date;
@@ -14,10 +19,12 @@ import java.util.List;
 
 /**
  * Parses a backup document produced by {@link BackupJson} (issue #116,
- * import increment). This increment restores the base entities that
- * other records depend on: crops and fields. Work histories, soil
- * diagnostics and my-pesticide definitions are counted as deferred so
- * the caller can tell the user they were not restored yet.
+ * import increments). Restores every exported section: crops and fields
+ * first (other records reference them), then my-pesticide definitions,
+ * soil diagnostics and work histories. Cross references are kept as the
+ * source ids from the backup file; the caller remaps them to the newly
+ * created records and resolves pesticide registrations by their
+ * registration number.
  *
  * Parsing is conservative: an entry that fails validation is skipped
  * and reported in {@link Parsed#errors} instead of aborting the whole
@@ -31,11 +38,63 @@ public final class BackupImport {
     private BackupImport() {
     }
 
+    /** A soil diagnostic plus the source id of the field it belongs to. */
+    public static final class ParsedSoilDiagnostic {
+        public final SoilDiagnostic diagnostic;
+        public final Long sourceFieldId;
+
+        ParsedSoilDiagnostic(SoilDiagnostic diagnostic, Long sourceFieldId) {
+            this.diagnostic = diagnostic;
+            this.sourceFieldId = sourceFieldId;
+        }
+    }
+
+    /** A my-pesticide definition plus the registration number of its master record. */
+    public static final class ParsedMyPesticide {
+        public final MyPesticide definition;
+        public final Long sourceId;
+        public final String registrationNumber;
+
+        ParsedMyPesticide(MyPesticide definition, Long sourceId, String registrationNumber) {
+            this.definition = definition;
+            this.sourceId = sourceId;
+            this.registrationNumber = registrationNumber;
+        }
+    }
+
+    /** A work history entry plus the source ids of its references. */
+    public static final class ParsedWorkHistory {
+        public final WorkHistory workHistory;
+        public final Long sourceFieldId;
+        public final Long sourceCropId;
+        public final Long sourcePesticideId;
+
+        ParsedWorkHistory(WorkHistory workHistory, Long sourceFieldId, Long sourceCropId, Long sourcePesticideId) {
+            this.workHistory = workHistory;
+            this.sourceFieldId = sourceFieldId;
+            this.sourceCropId = sourceCropId;
+            this.sourcePesticideId = sourcePesticideId;
+        }
+    }
+
     public static final class Parsed {
         public final List<Crop> crops = new ArrayList<>();
+        /** Source ids parallel to {@link #crops}. */
+        public final List<Long> cropSourceIds = new ArrayList<>();
         public final List<Field> fields = new ArrayList<>();
+        /** Source ids parallel to {@link #fields}. */
+        public final List<Long> fieldSourceIds = new ArrayList<>();
+        public final List<ParsedMyPesticide> myPesticides = new ArrayList<>();
+        public final List<ParsedSoilDiagnostic> soilDiagnostics = new ArrayList<>();
+        public final List<ParsedWorkHistory> workHistories = new ArrayList<>();
         public final List<String> errors = new ArrayList<>();
+        /** Kept for compatibility with earlier increments; always 0 now. */
         public int deferredCount = 0;
+
+        public boolean isEmpty() {
+            return crops.isEmpty() && fields.isEmpty() && myPesticides.isEmpty()
+                    && soilDiagnostics.isEmpty() && workHistories.isEmpty();
+        }
     }
 
     public static Parsed parse(String json) {
@@ -71,6 +130,7 @@ public final class BackupImport {
                     parsed.errors.add("crops[" + index + "]:invalid");
                 } else {
                     parsed.crops.add(crop);
+                    parsed.cropSourceIds.add(longOrNull(node.path("id")));
                 }
             }
         }
@@ -89,19 +149,66 @@ public final class BackupImport {
                     parsed.errors.add("fields[" + index + "]:invalid");
                 } else {
                     parsed.fields.add(field);
+                    parsed.fieldSourceIds.add(longOrNull(node.path("id")));
                 }
             }
         }
 
-        parsed.deferredCount = countArray(root, "workHistories")
-                + countArray(root, "soilDiagnostics")
-                + countArray(root, "myPesticides");
-        return parsed;
-    }
+        JsonNode myPesticides = root.path("myPesticides");
+        if (myPesticides.isArray()) {
+            int index = 0;
+            for (JsonNode node : myPesticides) {
+                index++;
+                if (index > MAX_ENTRIES_PER_SECTION) {
+                    parsed.errors.add("myPesticides:too-many");
+                    break;
+                }
+                ParsedMyPesticide entry = parseMyPesticide(node);
+                if (entry == null) {
+                    parsed.errors.add("myPesticides[" + index + "]:invalid");
+                } else {
+                    parsed.myPesticides.add(entry);
+                }
+            }
+        }
 
-    private static int countArray(JsonNode root, String name) {
-        JsonNode node = root.path(name);
-        return node.isArray() ? node.size() : 0;
+        JsonNode soilDiagnostics = root.path("soilDiagnostics");
+        if (soilDiagnostics.isArray()) {
+            int index = 0;
+            for (JsonNode node : soilDiagnostics) {
+                index++;
+                if (index > MAX_ENTRIES_PER_SECTION) {
+                    parsed.errors.add("soilDiagnostics:too-many");
+                    break;
+                }
+                ParsedSoilDiagnostic entry = parseSoilDiagnostic(node);
+                if (entry == null) {
+                    parsed.errors.add("soilDiagnostics[" + index + "]:invalid");
+                } else {
+                    parsed.soilDiagnostics.add(entry);
+                }
+            }
+        }
+
+        JsonNode workHistories = root.path("workHistories");
+        if (workHistories.isArray()) {
+            int index = 0;
+            for (JsonNode node : workHistories) {
+                index++;
+                if (index > MAX_ENTRIES_PER_SECTION) {
+                    parsed.errors.add("workHistories:too-many");
+                    break;
+                }
+                ParsedWorkHistory entry = parseWorkHistory(node);
+                if (entry == null) {
+                    parsed.errors.add("workHistories[" + index + "]:invalid");
+                } else {
+                    parsed.workHistories.add(entry);
+                }
+            }
+        }
+
+        return parsed;
     }
 
     private static Crop parseCrop(JsonNode node) {
@@ -150,7 +257,109 @@ public final class BackupImport {
         return field.hasValidBounds() ? field : null;
     }
 
+    private static ParsedMyPesticide parseMyPesticide(JsonNode node) {
+        String registrationNumber = node.path("registrationNumber").asText("").trim();
+        if (registrationNumber.isEmpty()) {
+            return null;
+        }
+        MyPesticide definition = new MyPesticide();
+        definition.setDilution(textOrNull(node.path("dilution")));
+        definition.setSprayVolume(textOrNull(node.path("sprayVolume")));
+        definition.setNotes(textOrNull(node.path("notes")));
+        definition.setStockQuantity(decimalOrNull(node.path("stockQuantity")));
+        if (definition.getStockQuantity() != null && definition.getStockQuantity().signum() < 0) {
+            return null;
+        }
+        definition.setStockUnit(textOrNull(node.path("stockUnit")));
+        return new ParsedMyPesticide(definition, longOrNull(node.path("id")), registrationNumber);
+    }
+
+    private static ParsedSoilDiagnostic parseSoilDiagnostic(JsonNode node) {
+        LocalDate date = parseLocalDate(node.path("diagnosticDate"));
+        if (date == null) {
+            return null;
+        }
+        SoilDiagnostic diagnostic = new SoilDiagnostic();
+        diagnostic.setDiagnosticDate(date);
+        diagnostic.setCec(decimalOrNull(node.path("cec")));
+        diagnostic.setEc(decimalOrNull(node.path("ec")));
+        diagnostic.setPhH2O(decimalOrNull(node.path("phH2O")));
+        diagnostic.setPhKCL(decimalOrNull(node.path("phKCL")));
+        diagnostic.setNh4N(decimalOrNull(node.path("nh4N")));
+        diagnostic.setNo3N(decimalOrNull(node.path("no3N")));
+        diagnostic.setAvailableNitrogen(decimalOrNull(node.path("availableNitrogen")));
+        diagnostic.setP2O5(decimalOrNull(node.path("p2O5")));
+        diagnostic.setPhosphorusAbsorptionCoefficient(decimalOrNull(node.path("phosphorusAbsorptionCoefficient")));
+        diagnostic.setK2O(decimalOrNull(node.path("k2O")));
+        diagnostic.setCaO(decimalOrNull(node.path("caO")));
+        diagnostic.setMgO(decimalOrNull(node.path("mgO")));
+        diagnostic.setHumus(decimalOrNull(node.path("humus")));
+        return new ParsedSoilDiagnostic(diagnostic, longOrNull(node.path("fieldId")));
+    }
+
+    private static ParsedWorkHistory parseWorkHistory(JsonNode node) {
+        LocalDate date = parseLocalDate(node.path("date"));
+        if (date == null) {
+            return null;
+        }
+        WorkHistory workHistory = new WorkHistory();
+        workHistory.setDate(date);
+        try {
+            workHistory.setStartTime(parseLocalTime(node.path("startTime")));
+            workHistory.setEndTime(parseLocalTime(node.path("endTime")));
+        } catch (RuntimeException e) {
+            return null;
+        }
+        workHistory.setContent(node.path("content").asText(""));
+        return new ParsedWorkHistory(workHistory,
+                longOrNull(node.path("fieldId")),
+                longOrNull(node.path("cropId")),
+                longOrNull(node.path("pesticideId")));
+    }
+
+    private static LocalDate parseLocalDate(JsonNode node) {
+        if (node.isMissingNode() || node.isNull()) {
+            return null;
+        }
+        String text = node.asText("").trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(text);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static LocalTime parseLocalTime(JsonNode node) {
+        if (node.isMissingNode() || node.isNull()) {
+            return null;
+        }
+        String text = node.asText("").trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        return LocalTime.parse(text);
+    }
+
     private static Double numberOrNull(JsonNode node) {
         return node.isNumber() ? node.asDouble() : null;
+    }
+
+    private static BigDecimal decimalOrNull(JsonNode node) {
+        return node.isNumber() ? new BigDecimal(node.asText()) : null;
+    }
+
+    private static Long longOrNull(JsonNode node) {
+        return node.isNumber() ? node.asLong() : null;
+    }
+
+    private static String textOrNull(JsonNode node) {
+        if (node.isMissingNode() || node.isNull()) {
+            return null;
+        }
+        String text = node.asText("");
+        return text.isEmpty() ? null : text;
     }
 }

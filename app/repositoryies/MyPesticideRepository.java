@@ -135,6 +135,22 @@ public class MyPesticideRepository {
         }, executionContext);
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong IMPORT_ID = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Insert a definition restored from a backup import (issue #116).
+     * Ids are monotonic so several records restored in the same
+     * millisecond cannot collide.
+     */
+    public CompletionStage<Long> insertForImport(MyPesticide myPesticide) {
+        return supplyAsync(() -> {
+            long id = IMPORT_ID.updateAndGet(last -> Math.max(last + 1, System.currentTimeMillis()));
+            myPesticide.setId(id);
+            DB.insert(myPesticide);
+            return myPesticide.getId();
+        }, executionContext);
+    }
+
     /**
      * Update a pesticide definition ensuring it belongs to the specified user
      */
