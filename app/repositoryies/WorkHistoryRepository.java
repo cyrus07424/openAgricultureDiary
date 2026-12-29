@@ -212,4 +212,22 @@ public class WorkHistoryRepository {
             return workHistory.getId();
         }, executionContext);
     }
+
+    private static final java.util.concurrent.atomic.AtomicLong IMPORT_ID = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Insert a work history entry restored from a backup import
+     * (issue #116). Ids are monotonic so several records restored in
+     * the same millisecond cannot collide. This bypasses the stock
+     * deduction in the work history controller on purpose: restoring a
+     * record must not change the current pesticide stock.
+     */
+    public CompletionStage<Long> insertForImport(WorkHistory workHistory) {
+        return supplyAsync(() -> {
+            long id = IMPORT_ID.updateAndGet(last -> Math.max(last + 1, System.currentTimeMillis()));
+            workHistory.setId(id);
+            DB.insert(workHistory);
+            return workHistory.getId();
+        }, executionContext);
+    }
 }
