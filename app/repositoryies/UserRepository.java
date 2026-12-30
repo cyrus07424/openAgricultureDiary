@@ -1,7 +1,13 @@
 package repositoryies;
 
 import io.ebean.DB;
+import io.ebean.Transaction;
+import models.Crop;
+import models.Field;
+import models.MyPesticide;
+import models.SoilDiagnostic;
 import models.User;
+import models.WorkHistory;
 
 import javax.inject.Inject;
 import java.time.LocalDateTime;
@@ -70,6 +76,27 @@ public class UserRepository {
     public CompletionStage<Void> update(User user) {
         return supplyAsync(() -> {
             user.update();
+            return null;
+        }, executionContext);
+    }
+
+    /**
+     * Delete the user and every record they own (issue #126), children first.
+     */
+    public CompletionStage<Void> deleteAccount(Long userId) {
+        return supplyAsync(() -> {
+            Transaction txn = DB.beginTransaction();
+            try {
+                DB.find(WorkHistory.class).where().eq("user.id", userId).delete();
+                DB.find(SoilDiagnostic.class).where().eq("user.id", userId).delete();
+                DB.find(MyPesticide.class).where().eq("user.id", userId).delete();
+                DB.find(Crop.class).where().eq("user.id", userId).delete();
+                DB.find(Field.class).where().eq("user.id", userId).delete();
+                DB.find(User.class).where().eq("id", userId).delete();
+                txn.commit();
+            } finally {
+                txn.end();
+            }
             return null;
         }, executionContext);
     }

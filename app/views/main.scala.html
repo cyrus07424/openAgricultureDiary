@@ -132,6 +132,12 @@
                 </a>
               </li>
               <li class="nav-item">
+                <a href="@routes.AccountController.showDelete()" class="nav-link">
+                  <i class="nav-icon fas fa-user-times"></i>
+                  <p>@messages("nav.account.delete")</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href="@routes.WorkHistoryController.usageSummary()" class="nav-link">
                   <i class="nav-icon fas fa-chart-bar"></i>
                   <p>@messages("workhistory.usage.summary")</p>
