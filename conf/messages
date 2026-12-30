@@ -67,6 +67,8 @@ backup.import.cancel=Cancel
 backup.import.error.nofile=Please choose a backup JSON file.
 backup.import.error.invalid=The uploaded file is not a valid backup JSON.
 backup.import.success=Restored {0} crops, {1} fields, {2} work histories, {3} soil diagnostics and {4} my pesticide definitions. Skipped {5} entries that could not be restored.
+backup.reminder.never=No full backup export has been recorded yet. Download one regularly to keep your diary data safe.
+backup.reminder.stale=It has been {0} days since your last full backup export. Download a fresh backup to keep your diary data safe.
 
 # Authentication
 auth.login=Login

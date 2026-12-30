@@ -25,6 +25,7 @@ import repositoryies.FieldRepository;
 import repositoryies.MyPesticideRepository;
 import repositoryies.PesticideRepository;
 import repositoryies.SoilDiagnosticRepository;
+import repositoryies.UserRepository;
 import repositoryies.WorkHistoryRepository;
 import utils.BackupImport;
 import utils.BackupJson;
@@ -33,6 +34,7 @@ import views.html.backup.importPage;
 import javax.inject.Inject;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -57,6 +59,7 @@ public class BackupController extends Controller {
     private final ClassLoaderExecutionContext classLoaderExecutionContext;
     private final FormFactory formFactory;
     private final MessagesApi messagesApi;
+    private final UserRepository userRepository;
 
     @Inject
     public BackupController(CropRepository cropRepository,
@@ -67,7 +70,8 @@ public class BackupController extends Controller {
                             PesticideRepository pesticideRepository,
                             ClassLoaderExecutionContext classLoaderExecutionContext,
                             FormFactory formFactory,
-                            MessagesApi messagesApi) {
+                            MessagesApi messagesApi,
+                            UserRepository userRepository) {
         this.cropRepository = cropRepository;
         this.fieldRepository = fieldRepository;
         this.workHistoryRepository = workHistoryRepository;
@@ -77,6 +81,7 @@ public class BackupController extends Controller {
         this.classLoaderExecutionContext = classLoaderExecutionContext;
         this.formFactory = formFactory;
         this.messagesApi = messagesApi;
+        this.userRepository = userRepository;
     }
 
     private User getCurrentUser(Http.Request request) {
@@ -90,11 +95,16 @@ public class BackupController extends Controller {
             fieldRepository.listByUser(userId).thenCompose(fields ->
             workHistoryRepository.listByUser("date", "asc", "", userId).thenCompose(workHistories ->
             soilDiagnosticRepository.listByUser(userId).thenCompose(soilDiagnostics ->
-            myPesticideRepository.listByUser(userId).thenApplyAsync(myPesticides -> {
+            myPesticideRepository.listByUser(userId).thenComposeAsync(myPesticides -> {
                 String json = BackupJson.build(user.getUsername(), crops, fields, workHistories, soilDiagnostics, myPesticides);
-                return ok(json)
-                        .as("application/json; charset=UTF-8")
-                        .withHeader("Content-Disposition", "attachment; filename=\"open-agriculture-diary-backup.json\"");
+                // Record the export for the periodic backup reminder
+                // (issue #116) before responding, but never let the
+                // bookkeeping break the download itself.
+                return userRepository.recordBackupExport(userId, LocalDateTime.now())
+                        .exceptionally(e -> null)
+                        .thenApply(v -> ok(json)
+                                .as("application/json; charset=UTF-8")
+                                .withHeader("Content-Disposition", "attachment; filename=\"open-agriculture-diary-backup.json\""));
             }, classLoaderExecutionContext.current())))));
     }
 

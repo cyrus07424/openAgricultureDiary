@@ -42,6 +42,9 @@ public class User extends BaseModel {
     @Column(name = "reset_token_expires")
     private LocalDateTime resetTokenExpires;
 
+    @Column(name = "last_backup_at")
+    private LocalDateTime lastBackupAt;
+
     @Column(name = "is_admin")
     private Boolean isAdmin = false;
 
@@ -96,6 +99,14 @@ public class User extends BaseModel {
 
     public void setResetToken(String resetToken) {
         this.resetToken = resetToken;
+    }
+
+    public LocalDateTime getLastBackupAt() {
+        return lastBackupAt;
+    }
+
+    public void setLastBackupAt(LocalDateTime lastBackupAt) {
+        this.lastBackupAt = lastBackupAt;
     }
 
     public LocalDateTime getResetTokenExpires() {

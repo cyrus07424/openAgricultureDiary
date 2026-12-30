@@ -67,6 +67,8 @@ backup.import.cancel=キャンセル
 backup.import.error.nofile=バックアップJSONファイルを選択してください。
 backup.import.error.invalid=アップロードされたファイルは有効なバックアップJSONではありません。
 backup.import.success=作物{0}件・圃場{1}件・作業履歴{2}件・土壌診断履歴{3}件・自分の農薬{4}件を復元しました。復元できなかった{5}件はスキップしました。
+backup.reminder.never=全量バックアップのエクスポート記録がまだありません。大切な記録を守るため、定期的にダウンロードしてください。
+backup.reminder.stale=前回の全量バックアップから{0}日が経過しています。新しいバックアップをダウンロードしてください。
 
 # Authentication
 auth.login=ログイン

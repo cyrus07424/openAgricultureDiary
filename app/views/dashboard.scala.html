@@ -1,4 +1,4 @@
-@(fields: java.util.List[models.Field], cropCount: Int, recentWork: io.ebean.PagedList[models.WorkHistory])(implicit request: Http.Request, messages: play.i18n.Messages)
+@(fields: java.util.List[models.Field], cropCount: Int, recentWork: io.ebean.PagedList[models.WorkHistory], backupReminderDue: Boolean, lastBackupAt: java.time.LocalDateTime)(implicit request: Http.Request, messages: play.i18n.Messages)
 
 @main {
     <header class="page-hero">
@@ -9,6 +9,13 @@
         </div>
         <a class="btn btn-primary" href="@routes.WorkHistoryController.create()"><i class="fas fa-plus mr-2" aria-hidden="true"></i>@messages("workhistory.add.new")</a>
     </header>
+    @if(backupReminderDue) {
+        <div class="backup-reminder">
+            <i class="fas fa-database" aria-hidden="true"></i>
+            <span>@if(lastBackupAt == null) {@messages("backup.reminder.never")} else {@messages("backup.reminder.stale", java.time.temporal.ChronoUnit.DAYS.between(lastBackupAt, java.time.LocalDateTime.now()))}</span>
+            <a class="btn btn-outline-primary" href="@routes.BackupController.exportJson()">@messages("nav.backup")</a>
+        </div>
+    }
     <div class="farm-stats">
         <a class="stat-card" href="@routes.FieldController.list()"><span class="stat-icon"><i class="fas fa-map" aria-hidden="true"></i></span><div><span>@messages("nav.fields")</span><strong>@fields.size()</strong></div><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         <a class="stat-card" href="@routes.CropController.list()"><span class="stat-icon stat-gold"><i class="fas fa-seedling" aria-hidden="true"></i></span><div><span>@messages("nav.crops")</span><strong>@cropCount</strong></div><i class="fas fa-arrow-right" aria-hidden="true"></i></a>

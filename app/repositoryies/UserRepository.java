@@ -4,6 +4,7 @@ import io.ebean.DB;
 import models.User;
 
 import javax.inject.Inject;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 
@@ -51,6 +52,19 @@ public class UserRepository {
 
     public CompletionStage<Optional<User>> findByResetToken(String resetToken) {
         return supplyAsync(() -> DB.find(User.class).where().eq("resetToken", resetToken).findOneOrEmpty(), executionContext);
+    }
+
+    public CompletionStage<Void> recordBackupExport(Long userId, LocalDateTime when) {
+        return supplyAsync(() -> {
+            DB.find(User.class).setId(userId).findOneOrEmpty().ifPresent(user -> {
+                // Keep the newest timestamp if exports race each other.
+                if (user.getLastBackupAt() == null || user.getLastBackupAt().isBefore(when)) {
+                    user.setLastBackupAt(when);
+                    user.update();
+                }
+            });
+            return null;
+        }, executionContext);
     }
 
     public CompletionStage<Void> update(User user) {
