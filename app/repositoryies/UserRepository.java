@@ -57,8 +57,11 @@ public class UserRepository {
     public CompletionStage<Void> recordBackupExport(Long userId, LocalDateTime when) {
         return supplyAsync(() -> {
             DB.find(User.class).setId(userId).findOneOrEmpty().ifPresent(user -> {
-                user.setLastBackupAt(when);
-                user.update();
+                // Keep the newest timestamp if exports race each other.
+                if (user.getLastBackupAt() == null || user.getLastBackupAt().isBefore(when)) {
+                    user.setLastBackupAt(when);
+                    user.update();
+                }
             });
             return null;
         }, executionContext);

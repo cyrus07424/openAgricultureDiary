@@ -95,12 +95,16 @@ public class BackupController extends Controller {
             fieldRepository.listByUser(userId).thenCompose(fields ->
             workHistoryRepository.listByUser("date", "asc", "", userId).thenCompose(workHistories ->
             soilDiagnosticRepository.listByUser(userId).thenCompose(soilDiagnostics ->
-            myPesticideRepository.listByUser(userId).thenApplyAsync(myPesticides -> {
+            myPesticideRepository.listByUser(userId).thenComposeAsync(myPesticides -> {
                 String json = BackupJson.build(user.getUsername(), crops, fields, workHistories, soilDiagnostics, myPesticides);
-                userRepository.recordBackupExport(userId, LocalDateTime.now());
-                return ok(json)
-                        .as("application/json; charset=UTF-8")
-                        .withHeader("Content-Disposition", "attachment; filename=\"open-agriculture-diary-backup.json\"");
+                // Record the export for the periodic backup reminder
+                // (issue #116) before responding, but never let the
+                // bookkeeping break the download itself.
+                return userRepository.recordBackupExport(userId, LocalDateTime.now())
+                        .exceptionally(e -> null)
+                        .thenApply(v -> ok(json)
+                                .as("application/json; charset=UTF-8")
+                                .withHeader("Content-Disposition", "attachment; filename=\"open-agriculture-diary-backup.json\""));
             }, classLoaderExecutionContext.current())))));
     }
 
