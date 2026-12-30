@@ -29,6 +29,8 @@ GET         /dashboard                          controllers.DashboardController.
 GET         /backup/export                      controllers.BackupController.exportJson(request: Request)
 GET         /backup/import                      controllers.BackupController.showImport(request: Request)
 POST        /backup/import                      controllers.BackupController.importJson(request: Request)
+GET         /account/delete                     controllers.AccountController.showDelete(request: Request)
+POST        /account/delete                     controllers.AccountController.delete(request: Request)
 # An example controller showing how to use dependency injection
 GET         /count                              controllers.CountController.count
 # An example controller showing how to write asynchronous code

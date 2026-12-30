@@ -1,0 +1,68 @@
+@(deleteForm: Form[forms.AccountDeleteForm])(implicit request: Http.Request, messages: play.i18n.Messages)
+@import utils.GlobalConfigHelper
+@import helper._
+
+@implicitField: FieldConstructor = @{ FieldConstructor(tags.forms.field_constructor.render) }
+
+@main {
+
+  <h1 class="my-3" id="page-title">@messages("account.delete.title")</h1>
+
+  @request.flash.asScala().get("error").map { errorFlashValue =>
+    <div class="alert alert-danger" role="alert">
+      @errorFlashValue
+    </div>
+  }
+
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-body">
+          <div class="alert alert-danger" role="alert">
+            <p class="mb-0">@messages("account.delete.warning")</p>
+          </div>
+
+          <div class="alert alert-warning" role="alert">
+            <p>@messages("account.delete.backup.recommend")</p>
+            <a href="@routes.BackupController.exportJson()" class="btn btn-outline-primary">@messages("account.delete.backup.button")</a>
+          </div>
+
+          @form(action = routes.AccountController.delete()) {
+
+            @if(deleteForm.hasGlobalErrors) {
+              <div class="alert alert-danger">
+                @for(error <- deleteForm.globalErrors) {
+                  @error.message
+                }
+              </div>
+            }
+
+            @CSRF.formField
+
+            <div class="form-group mb-3">
+              <label for="email">@messages("account.delete.email")</label>
+              <input type="email"
+                     id="email"
+                     name="email"
+                     value="@deleteForm("email").value.orElse("")"
+                     class="form-control @if(deleteForm("email").hasErrors) { is-invalid }"
+                     required>
+              <small class="form-text text-muted">@messages("account.delete.email.help")</small>
+              @if(deleteForm("email").hasErrors) {
+                <div class="invalid-feedback d-block">
+                  @deleteForm("email").errors.map(_.message).mkString(", ")
+                </div>
+              }
+            </div>
+
+            <div class="form-group">
+              <button type="submit" class="btn btn-danger">@messages("account.delete.submit")</button>
+              <a href="@routes.DashboardController.index()" class="btn btn-secondary ml-2">@messages("account.delete.cancel")</a>
+            </div>
+
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
