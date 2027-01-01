@@ -52,7 +52,7 @@ public class AuthenticationTest extends WithApplication {
         Result result = route(app, controllers.routes.AuthController.showRegister());
         
         assertThat(result.status()).isEqualTo(OK);
-        assertThat(contentAsString(result)).contains("ユーザー登録");
+        assertThat(contentAsString(result)).contains("新規登録");
     }
     
     @Test
