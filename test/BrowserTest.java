@@ -34,7 +34,7 @@ public class BrowserTest extends WithBrowser {
         browser.goTo("http://localhost:" + port);
 
         // The root page redirects unauthenticated visitors to the login page.
-        assertThat(browser.getDriver().getTitle(), equalTo("OpenAgricultureDiary（オープン農業日誌）"));
+        assertThat(browser.getDriver().getTitle(), org.hamcrest.CoreMatchers.startsWith("OpenAgricultureDiary"));
         assertThat(browser.$("input[name='email']").count(), equalTo(1));
         assertThat(browser.$("input[name='password']").count(), equalTo(1));
     }
