@@ -37,6 +37,9 @@ lazy val root = (project in file("."))
       "-Werror"
     ),
     (Test / javaOptions) += "-Dtestserver.port=19001",
+    // Application tests share one named in-memory H2 database and apply evolutions
+    // on startup; running test classes in parallel corrupts the evolutions state.
+    (Test / parallelExecution) := false,
     // Make verbose tests
     (Test / testOptions) := Seq(Tests.Argument(TestFrameworks.JUnit, "-a", "-v"))
   )
