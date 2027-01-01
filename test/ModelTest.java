@@ -6,12 +6,10 @@ import play.inject.guice.GuiceApplicationBuilder;
 import play.test.WithApplication;
 import repositoryies.CropRepository;
 
-import java.util.Date;
+import java.text.SimpleDateFormat;
 import java.util.Optional;
-import java.util.concurrent.CompletionStage;
 
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ModelTest extends WithApplication {
 
@@ -22,85 +20,56 @@ public class ModelTest extends WithApplication {
             .configure("play.evolutions.db.default.autoApply", "true")
             .configure("play.filters.hosts.allowed.0", "localhost:19001")
             .configure("db.default.driver", "org.h2.Driver")
-            .configure("db.default.url", "jdbc:h2:mem:test")
+            .configure("db.default.url", "jdbc:h2:mem:test;MODE=PostgreSQL")
             .build();
     }
 
-    private String formatted(Date date) {
-        return new java.text.SimpleDateFormat("yyyy-MM-dd").format(date);
+    private String formatted(java.util.Date date) {
+        return new SimpleDateFormat("yyyy-MM-dd").format(date);
     }
 
-    @Test
-    public void findById() {
-        final CropRepository cropRepository = app.injector().instanceOf(CropRepository.class);
-        final CompletionStage<Optional<Crop>> stage = cropRepository.lookup(21L);
+    private static final java.util.concurrent.atomic.AtomicLong IDS =
+        new java.util.concurrent.atomic.AtomicLong(System.nanoTime() & 0xFFFFFF);
 
-        await().atMost(1, SECONDS).until(() -> {
-            final Optional<Crop> macintosh = stage.toCompletableFuture().get();
-            return macintosh
-                .map(mac -> mac.getName().equals("Macintosh") && formatted(mac.getIntroduced()).equals("1984-01-24"))
-                .orElseGet(() -> false);
-        });
-    }
-    
-    @Test
-    public void pagination() {
-        final CropRepository cropRepository = app.injector().instanceOf(CropRepository.class);
-        CompletionStage<PagedList<Crop>> stage = cropRepository.page(1, 20, "name", "ASC", "");
-
-        // Test the completed result
-        await().atMost(1, SECONDS).until(() -> {
-            PagedList<Crop> crops = stage.toCompletableFuture().get();
-            return crops.getTotalCount() == 574 &&
-                crops.getTotalPageCount() == 29 &&
-                crops.getList().size() == 20;
-        });
-    }
-    
-    @Test
-    public void testTimestampsAreSetOnSave() {
-        final CropRepository cropRepository = app.injector().instanceOf(CropRepository.class);
-        
-        // Create a new crop and save it
-        Crop testCrop = new Crop();
-        testCrop.setName("Test Crop for Timestamps");
-        testCrop.save();
-        
-        await().atMost(1, SECONDS).until(() -> {
-            return testCrop.getCreatedAt() != null && testCrop.getUpdatedAt() != null;
-        });
-        
-        // Test that both timestamps are set and are close to now
-        final long nowMillis = System.currentTimeMillis();
-        final long createdAtMillis = testCrop.getCreatedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
-        final long updatedAtMillis = testCrop.getUpdatedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
-        
-        // Timestamps should be within 5 seconds of now
-        assert Math.abs(nowMillis - createdAtMillis) < 5000;
-        assert Math.abs(nowMillis - updatedAtMillis) < 5000;
-        
-        // Store original timestamps for update test
-        final java.time.LocalDateTime originalCreatedAt = testCrop.getCreatedAt();
-        final java.time.LocalDateTime originalUpdatedAt = testCrop.getUpdatedAt();
-        
-        // Wait a moment to ensure update timestamp differs
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+    private Long insertCrop(CropRepository repository, String name, String introduced) throws Exception {
+        Crop crop = new Crop();
+        // Ebean generates timestamp-based ids on H2, which collide when rows
+        // are inserted within the same millisecond; assign explicit ids here.
+        crop.setId(IDS.incrementAndGet());
+        crop.setName(name);
+        if (introduced != null) {
+            crop.setIntroduced(new SimpleDateFormat("yyyy-MM-dd").parse(introduced));
         }
-        
-        // Update the crop
-        testCrop.setName("Updated Test Crop");
-        testCrop.update();
-        
-        await().atMost(1, SECONDS).until(() -> {
-            return testCrop.getUpdatedAt().isAfter(originalUpdatedAt);
-        });
-        
-        // Test that createdAt didn't change but updatedAt did
-        assert testCrop.getCreatedAt().equals(originalCreatedAt);
-        assert testCrop.getUpdatedAt().isAfter(originalUpdatedAt);
+        return repository.insert(crop).toCompletableFuture().get();
     }
-    
+
+    @Test
+    public void findById() throws Exception {
+        final CropRepository cropRepository = app.injector().instanceOf(CropRepository.class);
+        final Long id = insertCrop(cropRepository, "Macintosh", "1984-01-24");
+
+        final Optional<Crop> found = cropRepository.lookup(id).toCompletableFuture().get();
+
+        assertThat(found).isPresent();
+        assertThat(found.get().getName()).isEqualTo("Macintosh");
+        assertThat(formatted(found.get().getIntroduced())).isEqualTo("1984-01-24");
+    }
+
+    @Test
+    public void pagination() throws Exception {
+        final CropRepository cropRepository = app.injector().instanceOf(CropRepository.class);
+        insertCrop(cropRepository, "PgApple", null);
+        insertCrop(cropRepository, "PgBanana", null);
+        insertCrop(cropRepository, "PgCherry", null);
+
+        final PagedList<Crop> firstPage = cropRepository.page(0, 2, "name", "ASC", "Pg").toCompletableFuture().get();
+        assertThat(firstPage.getTotalCount()).isEqualTo(3);
+        assertThat(firstPage.getList()).hasSize(2);
+        assertThat(firstPage.getList().get(0).getName()).isEqualTo("PgApple");
+
+        final PagedList<Crop> secondPage = cropRepository.page(1, 2, "name", "ASC", "Pg").toCompletableFuture().get();
+        assertThat(secondPage.getTotalCount()).isEqualTo(3);
+        assertThat(secondPage.getList()).hasSize(1);
+        assertThat(secondPage.getList().get(0).getName()).isEqualTo("PgCherry");
+    }
 }

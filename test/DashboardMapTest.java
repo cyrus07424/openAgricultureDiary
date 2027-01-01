@@ -26,7 +26,7 @@ public class DashboardMapTest extends WithApplication {
             .configure("play.evolutions.db.default.autoApply", true)
             .configure("play.filters.hosts.allowed", List.of("localhost:19001"))
             .configure("db.default.driver", "org.h2.Driver")
-            .configure("db.default.url", "jdbc:h2:mem:dashboard")
+            .configure("db.default.url", "jdbc:h2:mem:dashboard;MODE=PostgreSQL")
             .build();
     }
 

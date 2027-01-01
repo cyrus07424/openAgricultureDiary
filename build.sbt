@@ -12,6 +12,8 @@ lazy val root = (project in file("."))
       ws,
       // Web Service client for HTTP requests
       "org.postgresql" % "postgresql" % "42.7.14",
+      // Embedded database used by Heroku Review Apps (see app.json); production uses PostgreSQL
+      "com.h2database" % "h2" % "2.2.224",
       "org.mindrot" % "jbcrypt" % "0.4",
       "me.gosimple" % "nbvcxz" % "1.5.1",
       // Play Mailer for email
@@ -35,6 +37,9 @@ lazy val root = (project in file("."))
       "-Werror"
     ),
     (Test / javaOptions) += "-Dtestserver.port=19001",
+    // Application tests share one named in-memory H2 database and apply evolutions
+    // on startup; running test classes in parallel corrupts the evolutions state.
+    (Test / parallelExecution) := false,
     // Make verbose tests
     (Test / testOptions) := Seq(Tests.Argument(TestFrameworks.JUnit, "-a", "-v"))
   )
