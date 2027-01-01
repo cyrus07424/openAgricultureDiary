@@ -270,6 +270,9 @@ pesticides.clear.confirm=全ての農薬データを削除してもよろしい�
 error.forbidden.title=アクセス権限がありません
 error.forbidden.message=このページを表示するには管理者権限が必要です。
 error.forbidden.backToDashboard=ダッシュボードへ戻る
+error.notfound.title=ページが見つかりません
+error.notfound.message=お探しのページは見つかりませんでした。移動または削除された可能性があります。
+error.notfound.backToDashboard=ダッシュボードへ戻る
 
 # Common
 common.search=検索
