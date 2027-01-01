@@ -28,8 +28,14 @@ public class ModelTest extends WithApplication {
         return new SimpleDateFormat("yyyy-MM-dd").format(date);
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong IDS =
+        new java.util.concurrent.atomic.AtomicLong(System.nanoTime() & 0xFFFFFF);
+
     private Long insertCrop(CropRepository repository, String name, String introduced) throws Exception {
         Crop crop = new Crop();
+        // Ebean generates timestamp-based ids on H2, which collide when rows
+        // are inserted within the same millisecond; assign explicit ids here.
+        crop.setId(IDS.incrementAndGet());
         crop.setName(name);
         if (introduced != null) {
             crop.setIntroduced(new SimpleDateFormat("yyyy-MM-dd").parse(introduced));
