@@ -1,1 +1,66 @@
-{"addons":[],"buildpacks":[{"url":"heroku/scala"}],"description":"Open Agriculture Diary (Play Framework). Defines Heroku Review Apps and Heroku CI. Review apps run on an embedded H2 database (no Heroku Postgres add-on) and never touch the production database.","env":{"DATABASE_URL":{"value":"jdbc:h2:file:./reviewdb;MODE=PostgreSQL"},"GTM_CONTAINER_ID":{"value":""},"HOST_NAME":{"value":".herokuapp.com"},"JAVA_OPTS":{"value":"-Xmx384m -Dplay.evolutions.db.default.enabled=true -Dplay.evolutions.db.default.autoApply=true -Ddb.default.driver=org.h2.Driver -Ddb.default.url=jdbc:h2:file:./reviewdb;MODE=PostgreSQL"},"PLAY_HTTP_SECRET_KEY":{"generator":"secret"},"SLACK_WEBHOOK_URL":{"value":""},"SMTP_FROM_EMAIL":{"value":""},"SMTP_HOST":{"value":"localhost"},"SMTP_PASSWORD":{"value":""},"SMTP_PORT":{"value":"25"},"SMTP_USER":{"value":""}},"environments":{"test":{"addons":[],"buildpacks":[{"url":"heroku/scala"}],"env":{},"scripts":{"test":"sbt test"}}},"formation":{"web":{"quantity":1,"size":"eco"}},"name":"open-agriculture-diary","stack":"heroku-24"}
+{
+  "addons": [],
+  "buildpacks": [
+    {
+      "url": "heroku/scala"
+    }
+  ],
+  "description": "Open Agriculture Diary (Play Framework). Defines Heroku Review Apps and Heroku CI. Review apps run on an embedded H2 database (no Heroku Postgres add-on) and never touch the production database.",
+  "env": {
+    "DATABASE_URL": {
+      "value": "jdbc:h2:file:./reviewdb;MODE=PostgreSQL"
+    },
+    "GTM_CONTAINER_ID": {
+      "value": "GTM-DISABLED"
+    },
+    "HOST_NAME": {
+      "value": ".herokuapp.com"
+    },
+    "JAVA_OPTS": {
+      "value": "-Xmx384m -Dplay.evolutions.db.default.enabled=true -Dplay.evolutions.db.default.autoApply=true -Ddb.default.driver=org.h2.Driver -Ddb.default.url=jdbc:h2:file:./reviewdb;MODE=PostgreSQL"
+    },
+    "PLAY_HTTP_SECRET_KEY": {
+      "generator": "secret"
+    },
+    "SLACK_WEBHOOK_URL": {
+      "value": "https://example.invalid/disabled"
+    },
+    "SMTP_FROM_EMAIL": {
+      "value": "disabled@example.invalid"
+    },
+    "SMTP_HOST": {
+      "value": "localhost"
+    },
+    "SMTP_PASSWORD": {
+      "value": "disabled"
+    },
+    "SMTP_PORT": {
+      "value": "25"
+    },
+    "SMTP_USER": {
+      "value": "disabled"
+    }
+  },
+  "environments": {
+    "test": {
+      "addons": [],
+      "buildpacks": [
+        {
+          "url": "heroku/scala"
+        }
+      ],
+      "env": {},
+      "scripts": {
+        "test": "sbt test"
+      }
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "eco"
+    }
+  },
+  "name": "open-agriculture-diary",
+  "stack": "heroku-24"
+}
