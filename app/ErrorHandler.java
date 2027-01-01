@@ -1,4 +1,4 @@
-import play.Configuration;
+import com.typesafe.config.Config;
 import play.Environment;
 import play.api.OptionalSourceMapper;
 import play.api.routing.Router;
@@ -31,7 +31,7 @@ public class ErrorHandler extends DefaultHttpErrorHandler {
     private final LegalLinksConfiguration legalLinks;
 
     @Inject
-    public ErrorHandler(Configuration configuration, Environment environment,
+    public ErrorHandler(Config configuration, Environment environment,
                         OptionalSourceMapper sourceMapper, Provider<Router> routes,
                         MessagesApi messagesApi, GoogleTagManager gtm,
                         LegalLinksConfiguration legalLinks) {
@@ -42,10 +42,10 @@ public class ErrorHandler extends DefaultHttpErrorHandler {
     }
 
     @Override
-    public CompletionStage<Result> onClientError(Http.Request request, int statusCode, String message) {
+    public CompletionStage<Result> onClientError(Http.RequestHeader request, int statusCode, String message) {
         if (statusCode == Http.Status.NOT_FOUND) {
             Messages messages = messagesApi.preferred(request);
-            Http.Request enhancedRequest = request
+            Http.Request enhancedRequest = request.withBody(new Http.RequestBody(null))
                 .addAttr(GlobalConfigAction.GTM_KEY, gtm != null ? gtm : new GoogleTagManager(null))
                 .addAttr(GlobalConfigAction.LEGAL_LINKS_KEY, legalLinks != null ? legalLinks : new LegalLinksConfiguration(null));
             return CompletableFuture.completedFuture(
