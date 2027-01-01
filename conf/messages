@@ -270,6 +270,9 @@ pesticides.clear.confirm=Are you sure you want to clear all pesticide data?
 error.forbidden.title=Access denied
 error.forbidden.message=Administrator privileges are required to view this page.
 error.forbidden.backToDashboard=Back to dashboard
+error.notfound.title=Page not found
+error.notfound.message=The page you requested could not be found. It may have been moved or deleted.
+error.notfound.backToDashboard=Back to dashboard
 
 # Common
 common.search=Search
