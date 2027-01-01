@@ -17,7 +17,7 @@ public class EmailFunctionalityTest extends WithApplication {
             .configure("play.evolutions.db.default.autoApply", "true")
             .configure("play.filters.hosts.allowed.0", "localhost:19001")
             .configure("db.default.driver", "org.h2.Driver")
-            .configure("db.default.url", "jdbc:h2:mem:test")
+            .configure("db.default.url", "jdbc:h2:mem:test;MODE=PostgreSQL")
             // Disable email sending for tests
             .configure("play.mailer.mock", "true")
             .configure("smtp.from.email", "test@example.com")

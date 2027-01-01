@@ -16,7 +16,7 @@ public class BrowserTest extends WithBrowser {
             .configure("play.evolutions.db.default.autoApply", "true")
             .configure("play.filters.hosts.allowed.0", "localhost:19001")
             .configure("db.default.driver", "org.h2.Driver")
-            .configure("db.default.url", "jdbc:h2:mem:test")
+            .configure("db.default.url", "jdbc:h2:mem:test;MODE=PostgreSQL")
             .build();
     }
 

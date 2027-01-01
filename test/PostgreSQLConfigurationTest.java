@@ -17,7 +17,7 @@ public class PostgreSQLConfigurationTest extends WithApplication {
             .configure("play.evolutions.db.default.enabled", "false")
             .configure("play.filters.hosts.allowed.0", "localhost:19001")
             .configure("db.default.driver", "org.h2.Driver")
-            .configure("db.default.url", "jdbc:h2:mem:test")
+            .configure("db.default.url", "jdbc:h2:mem:test;MODE=PostgreSQL")
             .build();
     }
 
@@ -33,7 +33,7 @@ public class PostgreSQLConfigurationTest extends WithApplication {
         String urlConfig = app.config().getString("db.default.url");
         
         assertEquals("Driver should be H2 for testing", "org.h2.Driver", driverConfig);
-        assertEquals("URL should be H2 for testing", "jdbc:h2:mem:test", urlConfig);
+        assertEquals("URL should be H2 for testing", "jdbc:h2:mem:test;MODE=PostgreSQL", urlConfig);
     }
 
     @Test
