@@ -12,6 +12,8 @@ lazy val root = (project in file("."))
       ws,
       // Web Service client for HTTP requests
       "org.postgresql" % "postgresql" % "42.7.14",
+      // Embedded database used by Heroku Review Apps (see app.json); production uses PostgreSQL
+      "com.h2database" % "h2" % "2.2.224",
       "org.mindrot" % "jbcrypt" % "0.4",
       "me.gosimple" % "nbvcxz" % "1.5.1",
       // Play Mailer for email
