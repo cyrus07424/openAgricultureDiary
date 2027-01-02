@@ -13,7 +13,7 @@
         <div class="backup-reminder">
             <i class="fas fa-database" aria-hidden="true"></i>
             <span>@if(lastBackupAt == null) {@messages("backup.reminder.never")} else {@messages("backup.reminder.stale", java.time.temporal.ChronoUnit.DAYS.between(lastBackupAt, java.time.LocalDateTime.now()))}</span>
-            <a class="btn btn-outline-primary" href="@routes.BackupController.exportJson()">@messages("nav.backup")</a>
+            <a class="btn btn-outline-primary" href="@routes.BackupController.showExport()">@messages("nav.backup")</a>
         </div>
     }
     <div class="farm-stats">
@@ -25,7 +25,9 @@
         <div>
             <div class="section-heading"><h2>@messages("dashboard.farm")</h2><a href="@routes.FieldController.create()">@messages("fields.add.new") <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
             @views.html.field.map(fields, false, true, "map.empty.dashboard")
+            @if(!fields.isEmpty()) {
             <p class="map-hint"><i class="fas fa-info-circle" aria-hidden="true"></i> @messages("dashboard.map.hint")</p>
+            }
         </div>
         <aside class="activity-panel">
             <div class="section-heading"><h2>@messages("dashboard.recent")</h2></div>
