@@ -29,6 +29,7 @@ import repositoryies.UserRepository;
 import repositoryies.WorkHistoryRepository;
 import utils.BackupImport;
 import utils.BackupJson;
+import views.html.backup.exportPage;
 import views.html.backup.importPage;
 
 import javax.inject.Inject;
@@ -106,6 +107,14 @@ public class BackupController extends Controller {
                                 .as("application/json; charset=UTF-8")
                                 .withHeader("Content-Disposition", "attachment; filename=\"open-agriculture-diary-backup.json\""));
             }, classLoaderExecutionContext.current())))));
+    }
+
+    /**
+     * Display the backup export confirmation page; the download itself
+     * starts only from the explicit button (issue #136).
+     */
+    public Result showExport(Http.Request request) {
+        return ok(exportPage.render(request, messagesApi.preferred(request)));
     }
 
     /**

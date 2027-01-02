@@ -1,0 +1,23 @@
+@()(implicit request: Http.Request, messages: play.i18n.Messages)
+
+@main {
+
+  <h1 class="my-3" id="page-title">@messages("backup.export.title")</h1>
+
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-body">
+          <div class="alert alert-info" role="alert">
+            <p class="mb-0">@messages("backup.export.description")</p>
+          </div>
+
+          <div class="form-group">
+            <a href="@routes.BackupController.exportJson()" class="btn btn-primary">@messages("backup.export.submit")</a>
+            <a href="@routes.DashboardController.index()" class="btn btn-secondary ml-2">@messages("backup.export.cancel")</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
